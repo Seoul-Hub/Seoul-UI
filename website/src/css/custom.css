@@ -27,8 +27,21 @@
 }
 
 .navbar {
-  backdrop-filter: blur(14px);
   border-bottom: 1px solid #34215e;
+}
+
+/* Blur lives on the inner bar, not .navbar itself: backdrop-filter on
+   .navbar makes it the containing block for the fixed mobile
+   .navbar-sidebar, collapsing the hamburger panel to navbar height. */
+.navbar__inner {
+  backdrop-filter: blur(14px);
+}
+
+/* Tablet: keep the search placeholder clear of the Ctrl+K hint. */
+@media (min-width: 577px) and (max-width: 996px) {
+  .navbar .navbar__search .navbar__search-input {
+    width: 13rem;
+  }
 }
 
 .footer {
