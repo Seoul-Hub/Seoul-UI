@@ -46,9 +46,33 @@ local Window = SeoulUI:CreateWindow({
 Home opens from the sidebar logo. Every Window includes Settings:
 Config, Game Optimized, and General.
 
+## Home custom content
+
+`Window.Home` is the built-in Home page as an element container. Elements
+placed on it flow below the mandatory Home blocks (profile, Session Stats,
+Game Information, Executor, Join the community):
+
+```lua
+Window.Home:Divider({ Title = "Live Session" })
+Window.Home:Tracker({
+    Title = "Tracker",
+    Icon = "moon",
+    RightText = "Lobby",
+    RightIcon = "map-pin",
+    Columns = {
+        { Title = "", Rows = {
+            { Label = "Level", Value = "Lv. 21" },
+        } },
+    },
+})
+```
+
+`Window.Home` is `nil` when `Home = false`.
+
 ## Methods
 
-`Tab`, `TabGroup`, `Popup`, `Dialog`, `Notify`, `SelectHome`, `SelectTab`,
+`Tab`, `TabGroup`, `Home`, `Popup`, `Dialog`, `Notify`, `SelectHome`,
+`SelectTab`,
 `SetTitle`, `SetTag`, `Show`, `Minimize`, `ToggleVisible`, and `Destroy`.
 
 ---

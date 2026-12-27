@@ -41,6 +41,33 @@ local Window = SeoulUI:CreateWindow({
 	-- AutoExecuteCode = 'loadstring(game:HttpGet("..."))()',
 })
 
+-- Home custom content: a Live Session divider and a
+-- headingless Tracker below the built-in Home blocks,
+-- exactly like SeoulHub. Example values only.
+Window.Home:Divider({ Title = "Live Session" })
+Window.Home:Tracker({
+	Title = "Tracker",
+	Icon = "moon",
+	RightText = "Lobby",
+	RightIcon = "map-pin",
+	Columns = {
+		{ Title = "", Rows = {
+			{ Label = "Level", Value = "Lv. 21",
+				RichText = true },
+			{ Label = "Coins", Value = "12,400",
+				RichText = true },
+			{ Label = "Wins", Value = "320",
+				RichText = true },
+		} },
+		{ Title = "", Rows = {
+			{ Label = "Lead", Value = "Scovello Lv. 21",
+				RichText = true, TextSize = 11 },
+			{ Label = "Playtime", Value = "2.5 h",
+				RichText = true },
+		} },
+	},
+})
+
 -- Battle example, in the final structure terms:
 -- Battle is a Tab, Farm/Heal/Catch are Tab Sections,
 -- Auto Farm/Auto Battle are Groups, the Tracker

@@ -14,7 +14,7 @@ A midnight-blue Roblox UI library with a clean, WindUI-style API.
 
 - Window with Home, sidebar Tabs, Tab Sections, Groups, Search, Settings,
   Notifications, launcher, resize, and Block Game Input
-- Elements: Dropdown, Toggle, Tracker, Code, Slider, Button, Input,
+- Elements: Dropdown, Toggle, Tracker, Divider, Code, Slider, Button, Input,
   Keybind, Paragraph, and Colorpicker
 - UI components: Popup, reusable Dialog, and modern Notification toasts
 - Built-in Config system with named snapshots, Auto Save, and Auto Load
@@ -97,7 +97,9 @@ Window -> Tab -> Tab Section -> Group -> Element
 
 Elements can also be placed directly on a Tab or Tab Section. A Tracker on a
 Tab renders above the Section buttons and stays visible across Sections; on
-a Section it renders below the buttons, only on that page.
+a Section it renders below the buttons, only on that page. Elements placed
+on `Window.Home` flow below the built-in Home blocks, so a hub can add its
+own Live Session divider and Tracker to Home.
 
 ## Documentation
 
@@ -127,6 +129,7 @@ Start with the [documentation index](docs/README.md).
 - [Dropdown](docs/elements/dropdown.md)
 - [Toggle](docs/elements/toggle.md)
 - [Tracker](docs/elements/tracker.md)
+- [Divider](docs/elements/divider.md)
 - [Code](docs/elements/code.md)
 - [Slider](docs/elements/slider.md)
 - [Button](docs/elements/button.md)

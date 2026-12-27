@@ -6,7 +6,7 @@
 
     UI structure: Window / Tab / Tab Section / Group /
     Popup / Dialog / Notification.
-    Elements: Dropdown / Toggle / Tracker / Code /
+    Elements: Dropdown / Toggle / Tracker / Divider / Code /
     Slider / Button / Input / Keybind / Paragraph /
     Colorpicker. (Information / Segmented not yet.)
 
@@ -4338,13 +4338,22 @@ end
 
 -- SeoulTracker: runtime tracker Element (the Seoul Hub
 -- Status panel as an API). Header icon + Title on the
--- left, RightIcon + RightText on the right, then up to
--- 3 columns of Label/Value rows with vertical dividers.
+-- left, plain RightIcon + RightText on the right, then
+-- up to 3 columns of Label/Value rows with vertical
+-- dividers, using the exact SeoulHub Status metrics:
+-- header 36, column heading 11 bold at y40, rows every
+-- 20px from y60, label 12 muted, value 13 bold, and a
+-- 6-row panel 186px tall. A column with an empty Title
+-- has no heading; when every column is headingless the
+-- SeoulHub Home Tracker metrics apply instead (rows
+-- every 21px from y44, 6 rows = 176px). LabelWidth sets
+-- the label column width (92 headed, 104 headingless).
 -- It is display-only: no hover, no click, no Callback,
 -- and no Flag (runtime data is never saved to config).
 -- Data comes from the script maker, either manually with
--- Tracker:Set(columnTitle, rowLabel, value) or through a
--- Data function called every Refresh seconds (pcall; an
+-- Tracker:Set(column, row, value) -- column/row may be
+-- titles or 1-based indexes -- or through a Data
+-- function called every Refresh seconds (pcall; an
 -- error keeps the last shown data). Columns narrower
 -- than 190px each stack vertically instead of squeezing
 -- text, so a Tracker inside a two-column Group stays
@@ -4390,6 +4399,8 @@ local function seoulTrackerNormalizeColumns(input)
 							Label = tostring(
 								row.Label or row[1] or ""),
 							Value = row.Value,
+							TextSize = tonumber(row.TextSize),
+							RichText = row.RichText == true,
 						})
 						if rows[#rows].Value == nil then
 							rows[#rows].Value = row[2]
@@ -4408,13 +4419,29 @@ end
 local function seoulTrackerStacked(width, count)
 	return count > 1 and width < 36 + count * 190
 end
+-- Headingless only when every column Title is empty:
+-- that is the SeoulHub Home Tracker shape.
+local function seoulTrackerHeadingless(columns)
+	if #columns == 0 then return false end
+	for _, column in ipairs(columns) do
+		if column.Title ~= "" then return false end
+	end
+	return true
+end
 local function seoulTrackerHeightFor(columns, width)
 	local count = #columns
 	if count == 0 then return 48 end
+	local headingless = seoulTrackerHeadingless(columns)
+	local rowStep = headingless and 21 or 20
 	if seoulTrackerStacked(width, count) then
-		local height = 42 + 12 + (count - 1) * 10
+		-- Header 36 + 4 top pad + 8 bottom pad; each
+		-- stacked column is heading 20 (when headed)
+		-- plus its rows, with 10px between columns.
+		local height = (headingless and 52 or 48)
+			+ (count - 1) * 10
 		for _, column in ipairs(columns) do
-			height += 18 + #column.Rows * 20
+			height += (headingless and 0 or 20)
+				+ #column.Rows * rowStep
 		end
 		return height
 	end
@@ -4422,7 +4449,11 @@ local function seoulTrackerHeightFor(columns, width)
 	for _, column in ipairs(columns) do
 		maxRows = math.max(maxRows, #column.Rows)
 	end
-	return 70 + maxRows * 20
+	-- Headed: 66 + rows*20 (6 rows = 186, SeoulHub
+	-- Status). Headingless: 50 + rows*21 (6 = 176,
+	-- SeoulHub Home Tracker).
+	return headingless and (50 + maxRows * 21)
+		or (66 + maxRows * 20)
 end
 -- Factory height before the container width is known;
 -- the builder reports the exact height back and the
@@ -4485,6 +4516,7 @@ function SeoulTracker(trackerConfig)
 		RightText = trackerConfig.RightText,
 		RightIcon = trackerConfig.RightIcon,
 		Columns = columns,
+		LabelWidth = tonumber(trackerConfig.LabelWidth),
 		Width = width,
 		Height = seoulTrackerHeightFor(columns, width),
 		_destroyed = false,
@@ -4509,19 +4541,16 @@ function SeoulTracker(trackerConfig)
 	local titleObj = label(root, self.Title, 44, 0, 200, 36,
 		15, FONTB, C.text)
 	titleObj.TextTruncate = Enum.TextTruncate.AtEnd
-	-- RightIcon + RightText live in one auto-width pill
-	-- badge, vertically centered with the 36px header and
-	-- inset 18px from the right edge like the title icon.
-	local rightBadge = frame(root, 0, 6, 0, 24,
-		C.element, 12)
-	rightBadge.Visible = false
-	stroke(rightBadge, C.outlineBright, 1, 0.25)
-	local rightObj = label(rightBadge, "", 10, 0, 0, 24,
-		13, FONT, C.muted)
+	-- RightIcon + RightText are plain header text, exactly
+	-- like SeoulHub: 15px icon at width-152, 12px muted
+	-- text at width-132 with a fixed 114px field.
+	local rightObj = label(root, "", width - 132, 0, 114,
+		36, 12, FONT, C.dim)
 	rightObj.TextTruncate = Enum.TextTruncate.AtEnd
+	rightObj.Visible = false
 	local headerDivider = frame(root, 18, 36, width - 36, 1,
 		C.border, 0)
-	headerDivider.BackgroundTransparency = 0.15
+	headerDivider.BackgroundTransparency = 0.35
 	local content = nil
 	local valueLabels = {}
 	local function layoutHeader()
@@ -4543,32 +4572,18 @@ function SeoulTracker(trackerConfig)
 		local hasRightIcon = self.RightIcon ~= nil
 		local reserve = 0
 		if hasRightText or hasRightIcon then
-			local textW = hasRightText
-				and math.ceil(#rightText * 7.2) or 0
-			local badgeW = 20 + textW
-				+ (hasRightIcon and 16 or 0)
-				+ (hasRightText and hasRightIcon and 6 or 0)
-			local maxBadgeW = math.max(40,
-				math.min(240, math.floor(width * 0.45)))
-			badgeW = math.min(badgeW, maxBadgeW)
-			local badgeX = width - 18 - badgeW
-			rightBadge.Position = UDim2.fromOffset(badgeX, 6)
-			rightBadge.Size = UDim2.fromOffset(badgeW, 24)
-			rightBadge.Visible = true
-			local contentX = 10
 			if hasRightIcon then
-				rightIconObj = seoulTrackerIcon(rightBadge,
-					self.RightIcon, contentX, 4, 16, C.icon)
-				contentX += 22
+				rightIconObj = seoulTrackerIcon(root,
+					self.RightIcon, width - 152, 10, 15,
+					C.icon)
 			end
 			rightObj.Text = rightText
-			rightObj.Position = UDim2.fromOffset(contentX, 0)
-			rightObj.Size = UDim2.fromOffset(
-				math.max(0, badgeW - contentX - 10), 24)
+			rightObj.Position = UDim2.fromOffset(
+				width - 132, 0)
+			rightObj.Size = UDim2.fromOffset(114, 36)
 			rightObj.Visible = hasRightText
-			reserve = badgeW + 18
+			reserve = 152
 		else
-			rightBadge.Visible = false
 			rightObj.Text = ""
 			rightObj.Visible = false
 		end
@@ -4576,7 +4591,7 @@ function SeoulTracker(trackerConfig)
 		titleObj.Text = self.Title
 		titleObj.Position = UDim2.fromOffset(titleX, 0)
 		titleObj.Size = UDim2.fromOffset(
-			math.max(40, width - titleX - reserve - 10), 36)
+			math.max(40, width - titleX - reserve), 36)
 		headerDivider.Size = UDim2.fromOffset(width - 36, 1)
 	end
 	local function renderColumns()
@@ -4587,51 +4602,81 @@ function SeoulTracker(trackerConfig)
 		valueLabels = {}
 		local count = #self.Columns
 		if count == 0 then return end
+		local headingless =
+			seoulTrackerHeadingless(self.Columns)
+		local rowStep = headingless and 21 or 20
 		local stacked = seoulTrackerStacked(width, count)
 		local colW = stacked and width
 			or math.floor(width / count)
-		local blockY = 5
+		-- Stacked columns start 3px under the header
+		-- divider (content y37, so panel y40).
+		local blockY = 3
 		for columnIndex, column in ipairs(self.Columns) do
 			local colX = stacked and 0
 				or (columnIndex - 1) * colW
-			local colY = stacked and blockY or 5
+			local colY = stacked and blockY or 3
 			local innerX = colX + 18
 			local innerW = colW - 36
-			local heading = label(content, column.Title,
-				innerX, colY, innerW, 18, 13, FONTB,
-				C.accent)
-			heading.TextTruncate = Enum.TextTruncate.AtEnd
-			local labelW = math.clamp(
-				math.floor(innerW * 0.42), 56, 140)
+			if not headingless then
+				-- SeoulHub heading: 11 bold accent at
+				-- panel y40 (content y3), 16 tall.
+				local heading = label(content, column.Title,
+					innerX, colY, innerW, 16, 11, FONTB,
+					C.accent)
+				heading.TextTruncate =
+					Enum.TextTruncate.AtEnd
+			end
+			-- SeoulHub label widths: 92 headed, 104
+			-- headingless; LabelWidth overrides. The
+			-- value field ends 12px before the column
+			-- edge headed, 18px headingless, exactly
+			-- like the original panels. Narrow columns
+			-- shrink the label instead of squeezing the
+			-- value to nothing.
+			local labelW = self.LabelWidth
+				or (headingless and 104 or 92)
+			labelW = math.clamp(labelW, 40,
+				math.max(40, innerW - 32))
+			local valueInset = headingless and 18 or 12
 			local valueW = math.max(24,
-				innerW - labelW - 8)
+				colW - 18 - labelW - valueInset)
 			valueLabels[columnIndex] = {}
+			-- First row: panel y60 headed (content 23),
+			-- panel y44 headingless (content 7).
+			local firstRowY = colY
+				+ (headingless and 4 or 20)
 			for rowIndex, row in ipairs(column.Rows) do
-				local rowY = colY + 18
-					+ (rowIndex - 1) * 20
+				local rowY = firstRowY
+					+ (rowIndex - 1) * rowStep
 				local nameObj = label(content, row.Label,
-					innerX, rowY, labelW, 20, 13, FONTM,
-					C.muted)
+					innerX, rowY, labelW, 20, 12, FONTM,
+					C.dim)
 				nameObj.TextTruncate =
 					Enum.TextTruncate.AtEnd
 				local valueObj = label(content,
 					seoulTrackerFormatValue(row.Value),
-					innerX + labelW + 8, rowY, valueW, 20,
-					13, FONTB, C.text,
+					innerX + labelW, rowY, valueW, 20,
+					row.TextSize or 13, FONTB, C.text,
 					Enum.TextXAlignment.Right)
+				valueObj.RichText = row.RichText == true
 				valueObj.TextTruncate =
 					Enum.TextTruncate.AtEnd
 				valueLabels[columnIndex][rowIndex] = valueObj
 			end
 			if not stacked and columnIndex < count then
+				-- SeoulHub vertical divider: y46, height
+				-- 130 headed / 118 headingless at 6 rows
+				-- (content y9, Height-56 / Height-58).
 				local vDivider = frame(content,
 					columnIndex * colW, 9, 1,
-					math.max(0, self.Height - 58),
+					math.max(0, self.Height
+						- (headingless and 58 or 56)),
 					C.border, 0)
-				vDivider.BackgroundTransparency = 0.15
+				vDivider.BackgroundTransparency = 0.35
 			end
 			if stacked then
-				blockY += 18 + #column.Rows * 20 + 10
+				blockY += (headingless and 0 or 20)
+					+ #column.Rows * rowStep + 10
 			end
 		end
 	end
@@ -4649,36 +4694,88 @@ function SeoulTracker(trackerConfig)
 	end
 	layoutHeader()
 	renderColumns()
-	function self:Set(columnTitle, rowName, value)
-		if self._destroyed then return false end
+	-- Column/row may be a title/label or a 1-based
+	-- index. Indexes stay valid when a column or row is
+	-- relabeled (SeoulHub Keeper mode relabels the left
+	-- Status column), titles read better in static code.
+	local function findColumn(columnRef)
+		if typeof(columnRef) == "number" then
+			return self.Columns[columnRef], columnRef
+		end
 		for columnIndex, column in ipairs(self.Columns) do
-			if column.Title == tostring(columnTitle) then
-				for rowIndex, row in ipairs(column.Rows) do
-					if row.Label == tostring(rowName) then
-						row.Value = value
-						local valueObj = valueLabels
-							[columnIndex]
-							and valueLabels[columnIndex]
-								[rowIndex]
-						if valueObj then
-							local text =
-								seoulTrackerFormatValue(value)
-							if valueObj.Text ~= text then
-								valueObj.Text = text
-							end
-						end
-						return true
-					end
-				end
-				warn("[Seoul UI] Tracker row not found: "
-					.. tostring(columnTitle) .. " / "
-					.. tostring(rowName))
-				return false
+			if column.Title == tostring(columnRef) then
+				return column, columnIndex
 			end
 		end
-		warn("[Seoul UI] Tracker column not found: "
-			.. tostring(columnTitle))
-		return false
+		return nil, nil
+	end
+	local function findRow(column, rowRef)
+		if typeof(rowRef) == "number" then
+			return column.Rows[rowRef], rowRef
+		end
+		for rowIndex, row in ipairs(column.Rows) do
+			if row.Label == tostring(rowRef) then
+				return row, rowIndex
+			end
+		end
+		return nil, nil
+	end
+	function self:Set(columnRef, rowRef, value)
+		if self._destroyed then return false end
+		local column, columnIndex = findColumn(columnRef)
+		if not column then
+			warn("[Seoul UI] Tracker column not found: "
+				.. tostring(columnRef))
+			return false
+		end
+		local row, rowIndex = findRow(column, rowRef)
+		if not row then
+			warn("[Seoul UI] Tracker row not found: "
+				.. tostring(columnRef) .. " / "
+				.. tostring(rowRef))
+			return false
+		end
+		row.Value = value
+		local valueObj = valueLabels[columnIndex]
+			and valueLabels[columnIndex][rowIndex]
+		if valueObj then
+			local text = seoulTrackerFormatValue(value)
+			if valueObj.Text ~= text then
+				valueObj.Text = text
+			end
+		end
+		return true
+	end
+	-- Relabel a column heading in place (values kept).
+	-- An empty title on every column switches the panel
+	-- to the headingless Home Tracker metrics.
+	function self:SetColumnTitle(columnRef, title)
+		if self._destroyed then return false end
+		local column = findColumn(columnRef)
+		if not column then
+			warn("[Seoul UI] Tracker column not found: "
+				.. tostring(columnRef))
+			return false
+		end
+		column.Title = tostring(title or "")
+		updateHeight()
+		renderColumns()
+		return true
+	end
+	-- Relabel one row in place (value kept).
+	function self:SetRowLabel(columnRef, rowRef, labelText)
+		if self._destroyed then return false end
+		local column = findColumn(columnRef)
+		local row = column and findRow(column, rowRef)
+		if not row then
+			warn("[Seoul UI] Tracker row not found: "
+				.. tostring(columnRef) .. " / "
+				.. tostring(rowRef))
+			return false
+		end
+		row.Label = tostring(labelText or "")
+		renderColumns()
+		return true
 	end
 	function self:SetRightText(value)
 		if self._destroyed then return false end
@@ -4723,7 +4820,11 @@ function SeoulTracker(trackerConfig)
 				end
 				for rowIndex, row in ipairs(column.Rows) do
 					if row.Label
-						~= current.Rows[rowIndex].Label then
+						~= current.Rows[rowIndex].Label
+						or row.TextSize
+						~= current.Rows[rowIndex].TextSize
+						or row.RichText
+						~= current.Rows[rowIndex].RichText then
 						sameShape = false
 						break
 					end
@@ -4824,6 +4925,105 @@ function SeoulTracker(trackerConfig)
 				end
 			end
 		end)
+	end
+	return self
+end
+
+-- SeoulDivider: page section divider Element, the
+-- SeoulHub "Live Session" line: a 1px line, centered
+-- 12px muted title, then the line again. Height 22.
+-- Display-only: no hover, no Callback, no Flag. This
+-- is a page-level grouping divider, not the row
+-- divider between consecutive Toggle rows.
+--   Window.Home:Divider({ Title = "Live Session" })
+function SeoulDividerHeight()
+	return 22
+end
+function SeoulDivider(dividerConfig)
+	dividerConfig = dividerConfig or {}
+	if dividerConfig.Flag ~= nil then
+		warn("[Seoul UI] Divider is display-only and is "
+			.. "never saved; Flag ignored")
+	end
+	if dividerConfig.Callback ~= nil then
+		warn("[Seoul UI] Divider has no Callback")
+	end
+	local parent = dividerConfig.Parent
+	local x = dividerConfig.Position
+		and dividerConfig.Position.X.Offset or 0
+	local y = dividerConfig.Position
+		and dividerConfig.Position.Y.Offset or 0
+	local width = math.max(80, dividerConfig.Width or 792)
+	local self = {
+		Type = "Divider",
+		Title = tostring(dividerConfig.Title or ""),
+		Width = width,
+		Height = 22,
+		_destroyed = false,
+	}
+	local root = frame(parent, x, y, width, 22, C.panel, 0)
+	root.BackgroundTransparency = 1
+	self.Root = root
+	self.Objects = { { root, 0, 0 } }
+	local leftLine = frame(root, 0, 11, 0, 1, C.border, 0)
+	leftLine.BackgroundTransparency = 0.35
+	local rightLine = frame(root, 0, 11, 0, 1, C.border, 0)
+	rightLine.BackgroundTransparency = 0.35
+	local titleObj = label(root, self.Title, 0, 0, 0, 22,
+		12, FONTM, C.dim, Enum.TextXAlignment.Center)
+	titleObj.TextTruncate = Enum.TextTruncate.AtEnd
+	local function layout()
+		if self.Title == "" then
+			leftLine.Position = UDim2.fromOffset(0, 11)
+			leftLine.Size = UDim2.fromOffset(width, 1)
+			rightLine.Visible = false
+			titleObj.Visible = false
+			return
+		end
+		-- SeoulHub reserves a fixed 120px title field;
+		-- longer titles grow it, capped at 240px.
+		local textW = math.clamp(#self.Title * 7 + 24,
+			120, 240)
+		textW = math.min(textW, width)
+		local lineW = math.max(0, (width - textW) / 2 - 12)
+		leftLine.Position = UDim2.fromOffset(0, 11)
+		leftLine.Size = UDim2.fromOffset(lineW, 1)
+		rightLine.Visible = true
+		rightLine.Position = UDim2.fromOffset(
+			width - lineW, 11)
+		rightLine.Size = UDim2.fromOffset(lineW, 1)
+		titleObj.Visible = true
+		titleObj.Text = self.Title
+		titleObj.Position = UDim2.fromOffset(
+			(width - textW) / 2, 0)
+		titleObj.Size = UDim2.fromOffset(textW, 22)
+	end
+	layout()
+	function self:SetTitle(title)
+		self.Title = tostring(title or "")
+		layout()
+		return true
+	end
+	function self:SetPosition(newX, newY)
+		x, y = newX, newY
+		root.Position = UDim2.fromOffset(x, y)
+	end
+	function self:SetWidth(newWidth)
+		newWidth = math.max(80, newWidth or width)
+		if newWidth == width then return end
+		width = newWidth
+		self.Width = width
+		root.Size = UDim2.fromOffset(width, 22)
+		layout()
+	end
+	function self:SetVisible(visible)
+		root.Visible = visible == true
+	end
+	function self:Destroy()
+		if self._destroyed then return false end
+		self._destroyed = true
+		root:Destroy()
+		return true
 	end
 	return self
 end
@@ -5625,7 +5825,7 @@ end
 
 -- Element factory: injects Elements (Toggle/Dropdown/
 -- Slider/Button/Input/Keybind/Paragraph/Colorpicker/
--- Tracker/Code) into a UI-structure container (Tab, Tab Section, or
+-- Tracker/Divider/Code) into a UI-structure container (Tab, Tab Section, or
 -- Group). The container owns layout; the factory only
 -- builds the element and registers it for LockAll/Destroy/
 -- Flag cleanup along the container chain.
@@ -5710,6 +5910,10 @@ local function seoulInjectFactory(container)
 	function container:Tracker(config)
 		return build(config, SeoulTrackerHeight(config),
 			"Tracker", SeoulTracker)
+	end
+	function container:Divider(config)
+		return build(config, SeoulDividerHeight(),
+			"Divider", SeoulDivider)
 	end
 	function container:Code(config)
 		return build(config, SeoulCodeHeight(config),
@@ -5887,6 +6091,10 @@ function SeoulUI:CreateWindow(config)
 		TabGroups = {},
 		CurrentTab = nil,
 		HomeTab = nil,
+		-- Public Home container (Window.Home:Tracker
+		-- etc.), filled in when Home is built; nil
+		-- when Home = false.
+		Home = nil,
 		-- Filled in with the Tab structure below;
 		-- declared here so the logo/Search handlers
 		-- above can reference it.
@@ -6742,7 +6950,14 @@ function SeoulUI:CreateWindow(config)
 		-- Elements are searchable by Title, Desc, and
 		-- type word ("slider", "colorpicker", ...), and
 		-- scroll into view inside their Tab/Section/Group.
+		local searchTabs = {}
 		for _, tab in ipairs(window.Tabs) do
+			table.insert(searchTabs, tab)
+		end
+		if window.HomeTab then
+			table.insert(searchTabs, window.HomeTab)
+		end
+		for _, tab in ipairs(searchTabs) do
 			for _, element in ipairs(tab._elements or {}) do
 				if element.Type
 					and (matches(element.Title)
@@ -8091,7 +8306,8 @@ function SeoulUI:CreateWindow(config)
 				or kind == "Paragraph")
 				and 14 or 8,
 			FullWidth = kind == "Tracker" or kind == "Code"
-				or kind == "Paragraph",
+				or kind == "Paragraph"
+				or kind == "Divider",
 			Element = nil, _x = CX, _y = 0, _w = CW,
 		}
 		function item:Height() return item.HeightValue end
@@ -8360,10 +8576,12 @@ function SeoulUI:CreateWindow(config)
 					local inset = (entry.Kind == "Dropdown"
 						or entry.Kind == "Tracker"
 						or entry.Kind == "Code"
+						or entry.Kind == "Divider"
 						or entry.Kind == "Paragraph") and 18 or 0
 					local w = (entry.Kind == "Dropdown"
 						or entry.Kind == "Tracker"
 						or entry.Kind == "Code"
+						or entry.Kind == "Divider"
 						or entry.Kind == "Paragraph")
 						and group.Width - 36 or group.Width
 					if entry.Element.SetWidth then
@@ -8431,12 +8649,14 @@ function SeoulUI:CreateWindow(config)
 			local inset = (kind == "Dropdown"
 				or kind == "Tracker"
 				or kind == "Code"
+				or kind == "Divider"
 				or kind == "Paragraph") and 18 or 0
 			return {
 				Parent = box, X = inset, Y = y,
 				Width = (kind == "Dropdown"
 					or kind == "Tracker"
 					or kind == "Code"
+					or kind == "Divider"
 					or kind == "Paragraph")
 					and group.Width - 36 or group.Width,
 				Divider = entry.Divider, Entry = entry,
@@ -8664,8 +8884,13 @@ function SeoulUI:CreateWindow(config)
 		end
 		tab._layoutTabChrome = layoutTabChrome
 		function tab:_refitCanvas()
-			local bottom = tab._layout
-				and tab._layout.Bottom or 14
+			local bottom = 14
+			if tab._layout and #tab._layout.Items > 0 then
+				bottom = tab._layout.Bottom
+			elseif tab._isHome then
+				-- Mandatory Home blocks end at y426.
+				bottom = 426
+			end
 			if tab.CurrentSection then
 				bottom = math.max(bottom, sectionPageY
 					+ tab.CurrentSection._layout.Bottom
@@ -8676,7 +8901,15 @@ function SeoulUI:CreateWindow(config)
 			scroll.CanvasSize = UDim2.fromOffset(
 				W - SIDE_W - 20, needed)
 		end
-		tab._layout = makePageLayout(scroll, 14,
+		-- Home custom content (Window.Home:Divider /
+		-- Tracker / ...) flows below the mandatory Home
+		-- blocks, which end at y426: first custom item
+		-- at y434, the same 8px gap SeoulHub keeps
+		-- between Join the community, the Live Session
+		-- divider, and its Tracker. Normal Tabs start
+		-- direct content at y14.
+		tab._layout = makePageLayout(scroll,
+			tab._isHome and 434 or 14,
 			function() return tab.Layout end,
 			function() layoutTabChrome() end)
 		function tab:SetLayout(layoutName)
@@ -9563,9 +9796,12 @@ function SeoulUI:CreateWindow(config)
 	-- it is not a sidebar Tab and takes no nav space.
 	-- Mandatory blocks, in order: HomeProfile, Session
 	-- Stats, Game Information, Executor, Join the community.
-	-- No Live Session row, no tracker: those are Seoul Hub
-	-- custom content, not library defaults. With
-	-- Home = false none of this is built and the logo
+	-- The page is exposed as Window.Home: Elements placed
+	-- on it (Divider, Tracker, Group, ...) flow below the
+	-- mandatory blocks, so a hub can add its own Live
+	-- Session divider + Tracker exactly like SeoulHub
+	-- without rebuilding Home. With Home = false none of
+	-- this is built, Window.Home stays nil, and the logo
 	-- is inert; the first Tab created is shown instead.
 	local homeRefs = {}
 	if config.Home ~= false then
@@ -9573,6 +9809,7 @@ function SeoulUI:CreateWindow(config)
 			Icon = "layout-grid", EmptyState = false,
 			_HomePage = true })
 		window.HomeTab = home
+		window.Home = home
 		if window._refreshLogoHomeState then
 			window._refreshLogoHomeState()
 		end

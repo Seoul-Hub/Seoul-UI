@@ -27,6 +27,7 @@ WindUI-style API.
 - [Dropdown](elements/dropdown.md)
 - [Toggle](elements/toggle.md)
 - [Tracker](elements/tracker.md)
+- [Divider](elements/divider.md)
 - [Code](elements/code.md)
 - [Slider](elements/slider.md)
 - [Button](elements/button.md)
