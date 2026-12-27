@@ -1,0 +1,146 @@
+.hero {
+  padding: 5rem 0 3rem;
+  text-align: center;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(124, 58, 237, 0.38), transparent 34rem),
+    radial-gradient(circle at 85% 15%, rgba(201, 156, 255, 0.18), transparent 28rem),
+    linear-gradient(180deg, #170d2b 0%, #0d0718 100%);
+}
+
+.eyebrow {
+  color: #c99cff;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: clamp(3.5rem, 9vw, 7rem);
+  line-height: 0.95;
+  margin-bottom: 1rem;
+}
+
+.subtitle {
+  color: #cdbcf2;
+  font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+  margin: 0 auto 2rem;
+  max-width: 760px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  justify-content: center;
+}
+
+.code {
+  background: #0a0514;
+  border: 1px solid #34215e;
+  border-radius: 12px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  margin: 2rem auto;
+  max-width: 980px;
+  overflow: hidden;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.codeHeader {
+  align-items: center;
+  background: linear-gradient(180deg, #241543, #170d2b);
+  border-bottom: 1px solid #34215e;
+  display: flex;
+  gap: 0.55rem;
+  padding: 0.65rem 1rem;
+}
+
+.dotRed,
+.dotYellow,
+.dotGreen {
+  border-radius: 50%;
+  flex: none;
+  height: 0.72rem;
+  width: 0.72rem;
+}
+
+.dotRed { background: #ff5f57; }
+.dotYellow { background: #febc2e; }
+.dotGreen { background: #28c840; }
+
+.codeTitle {
+  color: #b7a6de;
+  font-size: 0.8rem;
+  margin-left: 0.4rem;
+}
+
+.copyButton {
+  background: transparent;
+  border: 1px solid #5b4390;
+  border-radius: 8px;
+  color: #cdbcf2;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.75rem;
+  margin-left: auto;
+  padding: 0.25rem 0.65rem;
+}
+
+.copyButton:hover {
+  background: #34215e;
+  color: #fff;
+}
+
+.code code {
+  background: transparent;
+  border: 0;
+  display: block;
+  overflow-x: auto;
+  padding: 1rem 1.25rem;
+}
+
+.showcase,
+.themes img {
+  border: 1px solid #5b4390;
+  border-radius: 22px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+  display: block;
+  margin: 2.5rem auto 0;
+  max-width: 1120px;
+  width: 100%;
+}
+
+.features {
+  padding: 4rem 0 1rem;
+}
+
+.feature {
+  margin-bottom: 1.5rem;
+}
+
+.featureCard {
+  background: linear-gradient(160deg, #1d1236, #170d2b);
+  border: 1px solid #34215e;
+  border-radius: 18px;
+  height: 100%;
+  padding: 1.5rem;
+}
+
+.featureCard p {
+  color: #b7a6de;
+  margin-bottom: 0;
+}
+
+.themes {
+  padding: 3rem 0 5rem;
+  text-align: center;
+}
+
+.themes p {
+  color: #b7a6de;
+}
+
+.themes .buttons {
+  margin-top: 2rem;
+}

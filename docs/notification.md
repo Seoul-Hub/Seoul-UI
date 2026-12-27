@@ -1,35 +1,48 @@
+
 # Notification
 
-Notification is a modern toast in the bottom-right corner. It also enters
-the Notifications log opened from the Window bell.
+Notification is a modern toast in the bottom-right corner. It also
+enters the Notifications log opened from the Window bell (unread dot,
+relative time, repeat count).
 
 ```lua
-SeoulUI:Notify({
+local handle = Window:Notify({
     Title = "Config Saved",
     Content = "Your settings have been saved.",
     Icon = "check",
     Duration = 3,
     Kind = "Success",
 })
+
+-- Dismiss early if needed:
+-- handle:Close()
 ```
 
-## Props
+`SeoulUI:Notify(config)` is the same call on the current Window; before
+a Window exists it warns and returns `false`.
 
-| Prop | Type | Meaning |
-| --- | --- | --- |
-| `Title` | string | Bold heading |
-| `Content` | string | Wrapped supporting text |
-| `Icon` | string/number | Lucide, `rbxassetid://...`, or asset id |
-| `Duration` | number | Seconds, clamped to 1–15; default 4 |
-| `Kind` | string | `Info`, `Success`, `Warning`, or `Error` |
+## Config
 
-Identical repeats merge into the existing toast and restart its timer
-(anti-spam). The toast itself shows no ×N count badge; the repeat count only
-appears on the row in the Notifications log. Hovering a toast pauses its
-progress. The close X dismisses it with a red hover.
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Title` | string | `"Notification"` | Bold heading; a lone `Content` becomes the Title |
+| `Content` | string | `nil` | Wrapped supporting text |
+| `Icon` | string/number | per `Kind` | Lucide name, `rbxassetid://...`, or asset id |
+| `Duration` | number | `4` | Seconds, clamped to 1–15 |
+| `Kind` | string | inferred | `Info`, `Success`, `Warning`, or `Error` (case-insensitive); drives the semantic icon/color. When omitted or invalid, the kind is inferred from the text |
 
-`Window:Notify(config)` is also available and returns a handle with
-`Close()`.
+A plain string also works: `Window:Notify("Config saved")`.
+
+## Behavior
+
+- Identical repeats (same Kind/Icon/Title/Content) merge into the
+  existing toast and restart its timer (anti-spam). The toast shows no
+  ×N badge; the repeat count only appears on the Notifications log row.
+- Hovering a toast pauses its progress bar and dismiss timer.
+- The close X dismisses it, with a red hover.
+- Toasts stack without overlapping; the newest sits at the bottom.
+- `Window:Notify` returns a handle with `Close()` (returns `true` when
+  it dismissed the toast). There is no Callback.
 
 ---
 

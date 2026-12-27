@@ -1,7 +1,9 @@
+
 # Dialog
 
-Dialog is the reusable-object form of Popup. It appears in the center of the
-Window and the user must choose a button.
+Dialog is the reusable-object form of [Popup](popup.md). It appears in
+the center of the Window and the user must choose a button. Nothing
+shows until `dialog:Show()`.
 
 ```lua
 local dialog = Window:Dialog({
@@ -31,30 +33,36 @@ local dialog = Window:Dialog({
 dialog:Show()
 ```
 
-## Props
+`SeoulUI:Dialog(config)` delegates to the current Window and returns
+`nil` (with a warning) before a Window exists or when the config is not
+a table.
 
-| Prop | Type | Default |
-| --- | --- | --- |
-| `Title` | string | `"Dialog"` |
-| `Icon` | string/number | `nil` |
-| `IconThemed` | boolean | `false` |
-| `Content` | string | `nil` |
-| `Buttons` | table | `{}` |
+## Config
 
-Button props are `Title`, `Icon`, `Variant`, and `Callback`. Variants are
-`Primary`, `Secondary`, `Tertiary`, and `Destructive`. Maximum 3 buttons;
-no buttons creates one OK button.
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Title` | string | `"Dialog"` | Card title |
+| `Icon` | string/number | `nil` | Lucide name, `rbxassetid://...`, or asset id |
+| `IconThemed` | boolean | `false` | Tint a Lucide icon with the accent; asset icons are never tinted |
+| `Content` | string | `nil` | Wrapped body text |
+| `Buttons` | table | one OK button | Up to 3 button tables; extras warn and are ignored |
+
+Button fields: `Title` (default `"OK"`), `Icon`, `Variant`
+(`Primary`, `Secondary` default, `Tertiary`, `Destructive`), and
+`Callback`. The config is copied at create time; later edits to the
+original table do not change the dialog.
 
 ## Methods
 
-| Method | Description |
-| --- | --- |
-| `dialog:Show()` | Queue/show the dialog; reusable after close |
-| `dialog:Close()` | Programmatic close, safe in any state |
-| `dialog:IsOpen()` | Whether it is queued or showing |
-| `dialog:Destroy()` | Remove it from the queue and disable reuse |
+| Method | Returns | Description |
+| --- | --- | --- |
+| `dialog:Show()` | boolean | Queue/show the dialog; `false` when already open, destroyed, or the Window is destroyed. Reusable after close, including re-`Show()` from its own button Callback |
+| `dialog:Close()` | boolean | Programmatic close without firing a button Callback; safe whether queued, showing, or already closed |
+| `dialog:IsOpen()` | boolean | Whether it is queued or showing |
+| `dialog:Destroy()` | boolean | Close it and disable reuse |
 
-`SeoulUI:Dialog(config)` delegates to the current Window.
+Dialogs and Popups share one modal queue and never stack; outside tap,
+Escape, and the header X do not dismiss them.
 
 ---
 

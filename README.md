@@ -19,7 +19,7 @@ Notifications, and a full set of Elements.
 - Window with fixed Home, sidebar Tabs and TabGroups, Tab Sections, Groups,
   Search, built-in Settings, Notifications log, launcher, resize, and
   `BlockGameInput`
-- 14 Elements: Dropdown, Toggle, Tracker, Code, Slider, Button, Input,
+- 15 Elements: Dropdown, Toggle, Tracker, Code, Slider, Button, Input,
   Keybind, Information, Paragraph, Colorpicker, Divider, Segmented,
   CardGrid, and Pager
 - Popup, reusable Dialog, and modern Notification toasts with `Kind`
@@ -565,7 +565,8 @@ SeoulUI:AddTheme({
 })
 
 SeoulUI:SetTheme("My Theme")
-print(SeoulUI:GetTheme().Name)
+local name, tokens = SeoulUI:GetTheme()
+print(name, tokens.Accent)
 print(SeoulUI:GetThemes())
 ```
 

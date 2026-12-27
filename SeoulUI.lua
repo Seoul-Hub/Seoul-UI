@@ -516,13 +516,17 @@ function SeoulAddTheme(def)
 end
 function SeoulSetTheme(name)
 	if typeof(name) == "table" then
-		name = name.Name or "Custom"
-		if not seoulThemes[name] then
-			local def = {}
-			for k, v in pairs(name) do def[k] = v end
-			def.Name = name
-			SeoulAddTheme(def)
+		-- Partial custom theme table: register/update it
+		-- first (an unnamed table becomes "Custom"), then
+		-- apply it. Re-registering an already-known name
+		-- refreshes it, so the table's values always win.
+		local def = {}
+		for k, v in pairs(name) do def[k] = v end
+		if typeof(def.Name) ~= "string" or def.Name == "" then
+			def.Name = "Custom"
 		end
+		SeoulAddTheme(def)
+		name = def.Name
 	end
 	local theme = seoulThemes[name]
 	if not theme then

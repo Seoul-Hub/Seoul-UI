@@ -50,7 +50,11 @@ local Window = SeoulUI:CreateWindow({
 -- really built get a Section (Dropdown, Toggle,
 -- Tracker, Code, Slider, Button, Input, Keybind,
 -- Paragraph, Colorpicker, Segmented, CardGrid,
--- Pager, Dialog, Notification). Preview controls
+-- Pager, Dialog, Notification). Divider and
+-- Information have no Section of their own: Divider
+-- is shown on the Tracker page and Information
+-- inside the Paragraph and CardGrid pages, so all
+-- 15 Elements appear. Preview controls
 -- carry no Flag on purpose, so trying them
 -- never writes into a saved config.
 local Preview = Window:Tab({
@@ -241,6 +245,12 @@ PreviewTracker:Tracker({
 			},
 		}
 	end,
+})
+
+-- Divider directly on a Section: full page width,
+-- display only (no Flag, no Callback).
+PreviewTracker:Divider({
+	Title = "Live Session",
 })
 
 local PreviewCode = Preview:Section({
@@ -512,17 +522,14 @@ local PreviewParagraphInformation = PreviewParagraph:Group({
 PreviewParagraphInformation:Information({
 	Title = "Wild Information",
 	Desc = "Farm Eleons in grass patches. Pick a grass yourself to lock it, or let Best Chance rotate.",
-	Icon = "sprout",
 })
 PreviewParagraphInformation:Information({
 	Title = "Enraged Information",
 	Desc = "Farm visible Enraged Eleons on this map, at or below the level limit. Empty selection means any.",
-	Icon = "flame",
 })
 PreviewParagraphInformation:Information({
 	Title = "Keeper Information",
 	Desc = "Battle Keeper trainers up to your average team level, then again when their rest ends.",
-	Icon = "shield",
 })
 
 local PreviewColorpicker = Preview:Section({
@@ -1252,6 +1259,10 @@ PreviewNotifyMore:Button({
 -- and are ignored, SetTheme of an unknown name warns and
 -- changes nothing. CreateWindow also accepts
 -- Theme = "My Theme" or a partial theme table.
+-- SeoulUI:SetTheme({ Name = "My Theme",
+--     Accent = "#7C3AED" }) also registers the table
+-- (unnamed tables become "Custom") and applies it;
+-- re-setting a known name refreshes its values.
 
 -- Config example (not auto-loaded):
 -- local config = Window.ConfigManager:CreateConfig("example")
