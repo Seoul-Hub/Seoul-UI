@@ -34,7 +34,8 @@ local Window = SeoulUI:CreateWindow({
 | GUI outside PlayerGui | `gethui` (falls back to PlayerGui) |
 | Executor name in Home | `identifyexecutor` |
 
-Optional features degrade honestly when a function is missing.
+Optional features degrade honestly when a function is missing. Android and
+executor coverage is not fully tested yet in v0.1.0 beta.
 
 ---
 

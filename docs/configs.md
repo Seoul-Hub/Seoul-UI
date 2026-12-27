@@ -20,7 +20,9 @@ Group:Toggle({
 - Auto Save writes a hidden `session.json` after flagged changes.
 - Auto Load restores the last session when the script executes again.
 - Loading fires each element Callback so features start immediately.
-- Elements without a Flag are never saved.
+- Elements without a Flag are never saved. Display Elements (Tracker, Code,
+  Paragraph, Divider, CardGrid) and Button have no Flag and are never saved;
+  Segmented and Pager are value Elements and save through their Flag.
 - Duplicate Flags warn and are not registered.
 
 Files live in the executor workspace:

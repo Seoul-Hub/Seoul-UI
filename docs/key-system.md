@@ -3,7 +3,7 @@
 > **Coming Soon**
 >
 > Key System is planned for a future Seoul UI release. It is **not available
-> in 0.1.0 beta**, and there is no supported `KeySystem` prop or API yet.
+> in v0.1.0 beta**, and there is no supported `KeySystem` prop or API yet.
 
 Do not copy a placeholder Key System configuration into production code; it
 will not protect a script. Until the feature is released, script makers who

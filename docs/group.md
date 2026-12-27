@@ -24,9 +24,8 @@ in OneColumn.
 ## Methods
 
 `SetTitle`, `SetIcon`, `LockAll`, `UnlockAll`, `Destroy`, plus all element
-factories: Dropdown, Toggle, Tracker, Divider, Code, Slider, Button, Input,
-Keybind,
-Paragraph, and Colorpicker.
+factories: Dropdown, Toggle, Tracker, Code, Slider, Button, Input, Keybind,
+Paragraph, Colorpicker, Divider, Segmented, CardGrid, and Pager.
 
 ---
 

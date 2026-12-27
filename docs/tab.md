@@ -33,8 +33,11 @@ TabGroup methods: `SetTitle`, `SetCollapsed`, `Tab`, and `Destroy`.
 ## Tab methods
 
 `Select`, `Lock`, `Unlock`, `SetLocked`, `SetTitle`, `SetIcon`, `SetDesc`,
-`SetLayout`, `LockAll`, `UnlockAll`, `Destroy`, plus the element factories
-and `Section` / `Group`.
+`SetLayout`, `LockAll`, `UnlockAll`, `Destroy`, plus `Section` / `Group` and
+all element factories: Dropdown, Toggle, Tracker, Code, Slider, Button,
+Input, Keybind, Paragraph, Colorpicker, Divider, Segmented, CardGrid, and
+Pager. A Tracker placed on a Tab renders above the Section buttons and stays
+visible across Sections.
 
 A locked Tab blocks user clicks and Search selection; programmatic
 `Tab:Select()` is still allowed.

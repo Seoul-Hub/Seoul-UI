@@ -1,7 +1,12 @@
 # Themes
 
-Built-in themes are **Midnight Blue** and **Seoul Midnight**. Themes are an
-API for script makers; there is intentionally no theme picker in Settings.
+![Seoul UI themes](../assets/showcase-themes.svg)
+
+Built-in themes are **Midnight Blue** (default), **Seoul Midnight**, and
+**Seoul Violet**. Pick one at Window creation with
+`Theme = "Seoul Violet"`, or switch live with `SeoulUI:SetTheme(...)`.
+Themes are an API for script makers; there is intentionally no theme picker
+in Settings.
 
 ```lua
 SeoulUI:AddTheme({

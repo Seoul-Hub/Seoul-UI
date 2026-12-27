@@ -1,6 +1,6 @@
 # Seoul UI Documentation
 
-Seoul UI **0.1.0 beta** is a midnight-blue Roblox UI library with a clean,
+Seoul UI **v0.1.0 beta** is a midnight-blue Roblox UI library with a clean,
 WindUI-style API.
 
 ## Getting started
@@ -27,7 +27,6 @@ WindUI-style API.
 - [Dropdown](elements/dropdown.md)
 - [Toggle](elements/toggle.md)
 - [Tracker](elements/tracker.md)
-- [Divider](elements/divider.md)
 - [Code](elements/code.md)
 - [Slider](elements/slider.md)
 - [Button](elements/button.md)
@@ -35,6 +34,11 @@ WindUI-style API.
 - [Keybind](elements/keybind.md)
 - [Paragraph](elements/paragraph.md)
 - [Colorpicker](elements/colorpicker.md)
+- [Divider](elements/divider.md)
+- [Segmented](elements/segmented.md)
+- [CardGrid](elements/cardgrid.md)
+- [Pager](elements/pager.md)
 
-> Information and Segmented are not built yet. Key System is planned and
-> marked **Coming Soon**; it is not available in 0.1.0 beta.
+> Key System is planned and marked **Coming Soon**; it is not available in
+> v0.1.0 beta. There is no separate Information element: an information
+> block is a plain [Paragraph](elements/paragraph.md).

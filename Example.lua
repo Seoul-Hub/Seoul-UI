@@ -1,6 +1,6 @@
 --!nonstrict
 -- Seoul UI Example
--- Battle + Preview demonstration. The callbacks are
+-- Home + Preview demonstration. The callbacks are
 -- empty on purpose: connect real game logic inside
 -- each Callback. Preview controls carry no Flag, so
 -- trying them never writes into a saved config.
@@ -17,9 +17,9 @@ local Window = SeoulUI:CreateWindow({
 	NameType = "DisplayName", -- or "Username"
 	SidebarProfile = { Avatar = true, Username = true, Text = "v0.1.0 beta" },
 	Folder = "SeoulHub",
-	-- Richer midnight blue; use "Midnight Blue" for the
-	-- original palette, or SeoulUI:SetTheme(...) live.
-	Theme = "Seoul Midnight",
+	-- Trying Seoul Violet; "Midnight Blue" and
+	-- "Seoul Midnight" remain available via SetTheme.
+	Theme = "Seoul Violet",
 	Size = UDim2.fromOffset(920, 518),
 	ToggleKey = Enum.KeyCode.RightShift,
 	-- Left click sound inside the window.
@@ -41,205 +41,17 @@ local Window = SeoulUI:CreateWindow({
 	-- AutoExecuteCode = 'loadstring(game:HttpGet("..."))()',
 })
 
--- Battle example, in the final structure terms:
--- Battle is a Tab, Farm/Heal/Catch are Tab Sections,
--- Auto Farm/Auto Battle are Groups, the Tracker
--- above them and the dropdowns/toggles inside them
--- are Elements. The Home page
--- (built by CreateWindow, opened from the sidebar
--- logo) is shown first with no sidebar Tab active;
--- Battle becomes active when clicked. The callbacks
--- are empty on purpose: this file only demonstrates
--- the library, connect real game logic inside each
--- Callback.
-local Battle = Window:Tab({
-	Title = "Battle",
-	Icon = "swords",
-	Desc = "Farm, heal and catch",
-})
-
-local Farm = Battle:Section({
-	Title = "Farm", Icon = "sprout",
-	Desc = "Wild, Enraged and Keeper farming",
-	Layout = "TwoColumn",
-})
--- Tracker Element on the Farm Section, so it
--- renders below the Section buttons, full width
--- above the two Groups, on the Farm page only.
--- (Battle:Tracker on the Tab itself would render
--- above the Section buttons, always visible.)
--- The values below are example starting data
--- only, not live game data: update them from real
--- logic with Tracker:Set("Auto Farm", "State", ...)
--- or pass Refresh + a Data function returning
--- { RightText = ..., Columns = ... }.
-local Tracker = Farm:Tracker({
-	Title = "Status",
-	Icon = "activity",
-	RightText = "Lobby",
-	RightIcon = "map-pin",
-	Columns = {
-		{
-			Title = "Auto Farm",
-			Rows = {
-				{ Label = "State", Value = "Idle" },
-				{ Label = "Target", Value = "Wild" },
-				{ Label = "Grass", Value = "-" },
-				{ Label = "Time", Value = "Day" },
-				{ Label = "Battles", Value = 0 },
-				{ Label = "Fled", Value = 0 },
-			},
-		},
-		{
-			Title = "Session",
-			Rows = {
-				{ Label = "Wins", Value = "+0" },
-				{ Label = "Caught", Value = "+0" },
-				{ Label = "Coins", Value = "+0" },
-				{ Label = "Shiny", Value = 0 },
-				{ Label = "Per Hour",
-					Value = "0 battles · 0 XP" },
-				{ Label = "Lead",
-					Value = "Scovello Lv. 21" },
-			},
-		},
-		{
-			Title = "Catch",
-			Rows = {
-				{ Label = "Chance", Value = "-" },
-				{ Label = "Best Plate",
-					Value = "Hexaplate" },
-				{ Label = "Throws", Value = 0 },
-				{ Label = "Plates Used", Value = 0 },
-				{ Label = "Reason", Value = "-" },
-				{ Label = "Wanted", Value = "70% Smart" },
-			},
-		},
-	},
-})
--- Manual update example (same value, nothing changes):
-Tracker:Set("Auto Farm", "State", "Idle")
-local AutoFarm = Farm:Group({
-	Title = "Auto Farm", Icon = "crosshair", Column = 1,
-})
--- Search shows by default; Search = false hides the
--- search box, and SetSearchEnabled(true/false) toggles
--- it at runtime. Values may carry a custom icon each:
---   Values = {
---       { Title = "Map 1", Icon = "map" },
---       { Title = "Map 2",
---           Icon = "rbxassetid://123456789" },
---       { Title = "Map 3", Icon = 123456789 },
---   },
---   Search = false,
---   Callback = function(value)
---       -- value is the selected Title/Value.
---   end,
--- The example below keeps the defaults.
-AutoFarm:Dropdown({
-	Title = "Select Map",
-	Values = { "Map 1", "Map 2", "Map 3" },
-	Placeholder = "Select a map",
-	Flag = "BattleSelectMap",
-	Callback = function(value)
-		-- Connect map selection logic here.
-	end,
-})
-AutoFarm:Toggle({
-	Title = "Auto Farm",
-	Desc = "Farm wild encounters automatically",
-	Icon = "play",
-	Value = false,
-	Flag = "BattleAutoFarm",
-	Callback = function(on)
-		-- Connect auto farm logic here.
-	end,
-})
-local AutoBattle = Farm:Group({
-	Title = "Auto Battle", Icon = "swords", Column = 2,
-})
-AutoBattle:Dropdown({
-	Title = "Select Skill Mode",
-	Values = { "Smart", "Strongest" },
-	Value = "Smart",
-	Flag = "BattleSkillMode",
-	Callback = function(value)
-		-- Connect skill mode logic here.
-	end,
-})
-AutoBattle:Toggle({
-	Title = "Auto Battle",
-	Desc = "Battle automatically in encounters",
-	Icon = "swords",
-	Value = false,
-	Flag = "BattleAutoBattle",
-	Callback = function(on)
-		-- Connect auto battle logic here.
-	end,
-})
-
-local Heal = Battle:Section({
-	Title = "Heal", Icon = "heart-pulse",
-})
-local AutoHeal = Heal:Group({
-	Title = "Auto Heal", Icon = "heart-pulse",
-})
-AutoHeal:Toggle({
-	Title = "Auto Heal",
-	Desc = "Heal the team when health is low",
-	Icon = "heart",
-	Value = false,
-	Flag = "BattleAutoHeal",
-	Callback = function(on)
-		-- Connect auto heal logic here.
-	end,
-})
-AutoHeal:Dropdown({
-	Title = "Heal Check",
-	Values = { "Lead", "Whole Team", "Any Team Member" },
-	Value = "Whole Team",
-	Flag = "BattleHealCheck",
-	Callback = function(value)
-		-- Connect heal check logic here.
-	end,
-})
-
-local Catch = Battle:Section({
-	Title = "Catch", Icon = "target",
-})
-local AutoCatch = Catch:Group({
-	Title = "Auto Catch", Icon = "target",
-})
-AutoCatch:Toggle({
-	Title = "Auto Catch",
-	Desc = "Catch selected encounters automatically",
-	Icon = "crosshair",
-	Value = false,
-	Flag = "BattleAutoCatch",
-	Callback = function(on)
-		-- Connect auto catch logic here.
-	end,
-})
-AutoCatch:Toggle({
-	Title = "Catch Every Shiny",
-	Desc = "Always try to catch shiny encounters",
-	Icon = "sparkles",
-	Value = false,
-	Flag = "BattleCatchEveryShiny",
-	Callback = function(on)
-		-- Connect shiny catch logic here.
-	end,
-})
-
--- Preview Tab: one Tab Section per finished Element,
+-- Preview is the only Tab in this example (the Home
+-- page built by CreateWindow is shown first, opened
+-- again from the sidebar logo; Preview becomes active
+-- when clicked). One Tab Section per finished Element,
 -- so each Element can be seen and tried on its own
 -- page inside this example. Only Elements that are
 -- really built get a Section (Dropdown, Toggle,
 -- Tracker, Code, Slider, Button, Input, Keybind,
--- Paragraph, Colorpicker, Dialog, Notification);
--- Information/Segmented join
--- later when their own stage is done. Preview
--- controls carry no Flag on purpose, so trying them
+-- Paragraph, Colorpicker, Segmented, CardGrid,
+-- Pager, Dialog, Notification). Preview controls
+-- carry no Flag on purpose, so trying them
 -- never writes into a saved config.
 local Preview = Window:Tab({
 	Title = "Preview",
@@ -457,7 +269,7 @@ PreviewCodeDisplay:Code({
 	Title = "Copy Hidden",
 	Icon = "code",
 	Code = [[local config = {
-    Theme = "Seoul Midnight",
+    Theme = "Seoul Violet",
 }]],
 	Copy = false,
 	Callback = function()
@@ -639,7 +451,7 @@ PreviewKeybindLocked:Keybind({
 
 local PreviewParagraph = Preview:Section({
 	Title = "Paragraph", Icon = "panel-top",
-	Desc = "Image, thumbnail, buttons, locked",
+	Desc = "Information, image, thumbnail, buttons",
 	Layout = "TwoColumn",
 })
 local PreviewParagraphMain = PreviewParagraph:Group({
@@ -648,7 +460,7 @@ local PreviewParagraphMain = PreviewParagraph:Group({
 })
 PreviewParagraphMain:Paragraph({
 	Title = "Auto Farm Information",
-	Desc = "Choose a map and grass before turning on Auto Farm. Paragraph is separate from the smaller Information block.",
+	Desc = "Choose a map and grass before turning on Auto Farm. The Information examples use plain Paragraph.",
 	Icon = "info",
 	Image = "rbxassetid://100878635345503",
 	ImageSize = 30,
@@ -689,6 +501,28 @@ PreviewParagraphThumb:Paragraph({
 			end,
 		},
 	},
+})
+
+-- Information is plain Paragraph content: only
+-- Title + Desc + Icon, with no extra Style option.
+local PreviewParagraphInformation = PreviewParagraph:Group({
+	Title = "Information", Icon = "info",
+	Column = 2,
+})
+PreviewParagraphInformation:Paragraph({
+	Title = "Wild Information",
+	Desc = "Farm Eleons in grass patches. Pick a grass yourself to lock it, or let Best Chance rotate.",
+	Icon = "sprout",
+})
+PreviewParagraphInformation:Paragraph({
+	Title = "Enraged Information",
+	Desc = "Farm visible Enraged Eleons on this map, at or below the level limit. Empty selection means any.",
+	Icon = "flame",
+})
+PreviewParagraphInformation:Paragraph({
+	Title = "Keeper Information",
+	Desc = "Battle Keeper trainers up to your average team level, then again when their rest ends.",
+	Icon = "shield",
 })
 
 local PreviewColorpicker = Preview:Section({
@@ -732,6 +566,341 @@ PreviewColorpickerLocked:Colorpicker({
 	Locked = true,
 	Callback = function(color, transparency)
 		-- Preview only: never fires from the picker.
+	end,
+})
+
+local PreviewSegmented = Preview:Section({
+	Title = "Segmented", Icon = "layout-grid",
+	Desc = "Dynamic Group, icons, locked",
+	Layout = "TwoColumn",
+})
+local PreviewSegmentedMain = PreviewSegmented:Group({
+	Title = "Auto Farm", Icon = "target", Column = 1,
+})
+-- Dynamic Group example: every Element is created once
+-- in this same Group, and the Segmented Callback only
+-- shows/hides the set for the chosen Farm Target.
+-- Hidden Elements take no height, so the Group and the
+-- page canvas shrink/grow with no dead space, and each
+-- choice keeps its value while switching back and
+-- forth. Preview only: no Flag, nothing is saved.
+local PreviewFarmElements = {
+	Wild = {}, Enraged = {}, Keeper = {},
+}
+local function showPreviewFarmTarget(target)
+	for name, elements in pairs(PreviewFarmElements) do
+		for _, element in ipairs(elements) do
+			element:SetVisible(name == target)
+		end
+	end
+end
+PreviewSegmentedMain:Segmented({
+	Title = "Farm Target",
+	Values = { "Wild", "Enraged", "Keeper" },
+	Value = "Wild",
+	Callback = function(value)
+		-- Preview only: swap the Elements below.
+		showPreviewFarmTarget(value)
+	end,
+})
+table.insert(PreviewFarmElements.Wild,
+	PreviewSegmentedMain:Dropdown({
+		Title = "Select Grass",
+		Values = { "Grass A", "Grass B", "Grass C" },
+		Value = "Grass A",
+		Callback = function(value)
+			-- Preview only.
+		end,
+	}))
+table.insert(PreviewFarmElements.Wild,
+	PreviewSegmentedMain:Dropdown({
+		Title = "Select Eleons",
+		Values = { "Eleon A", "Eleon B", "Eleon C" },
+		Value = {},
+		Multi = true,
+		Callback = function(values)
+			-- Preview only.
+		end,
+	}))
+table.insert(PreviewFarmElements.Wild,
+	PreviewSegmentedMain:Toggle({
+		Title = "Auto Farm Wild",
+		Desc = "Grass encounters",
+		Icon = "sprout",
+		Value = false,
+		Callback = function(value)
+			-- Preview only.
+		end,
+	}))
+table.insert(PreviewFarmElements.Enraged,
+	PreviewSegmentedMain:Dropdown({
+		Title = "Select Enraged",
+		Values = { "Eleon A", "Eleon B", "Eleon C" },
+		Value = {},
+		Multi = true,
+		Callback = function(values)
+			-- Preview only.
+		end,
+	}))
+table.insert(PreviewFarmElements.Enraged,
+	PreviewSegmentedMain:Toggle({
+		Title = "Shiny Only",
+		Desc = "Skip non-shiny Enraged",
+		Icon = "sparkles",
+		Value = false,
+		Callback = function(value)
+			-- Preview only.
+		end,
+	}))
+table.insert(PreviewFarmElements.Enraged,
+	PreviewSegmentedMain:Toggle({
+		Title = "Auto Farm Enraged",
+		Desc = "Visible overworld Eleons",
+		Icon = "flame",
+		Value = false,
+		Callback = function(value)
+			-- Preview only.
+		end,
+	}))
+table.insert(PreviewFarmElements.Keeper,
+	PreviewSegmentedMain:Dropdown({
+		Title = "Select Keeper",
+		Values = { "Keeper A", "Keeper B", "Keeper C" },
+		Value = {},
+		Multi = true,
+		Callback = function(values)
+			-- Preview only.
+		end,
+	}))
+table.insert(PreviewFarmElements.Keeper,
+	PreviewSegmentedMain:Toggle({
+		Title = "Auto Keeper",
+		Desc = "Rematch ready Keepers",
+		Icon = "swords",
+		Value = false,
+		Callback = function(value)
+			-- Preview only.
+		end,
+	}))
+showPreviewFarmTarget("Wild")
+local PreviewSegmentedLocked = PreviewSegmented:Group({
+	Title = "Variants", Icon = "lock", Column = 2,
+})
+PreviewSegmentedLocked:Segmented({
+	Title = "Skill Mode",
+	Desc = "Locked: clicks show a toast",
+	Icon = "swords",
+	Values = { "Smart", "Strongest" },
+	Value = "Smart",
+	Locked = true,
+	Callback = function(value)
+		-- Preview only: never fires while locked.
+	end,
+})
+PreviewSegmentedLocked:Segmented({
+	Title = "Heal Check",
+	Values = {
+		{ Title = "Lead", Value = "LeadOnly" },
+		{ Title = "Team", Value = "WholeTeam" },
+		{ Title = "Any", Value = "AnyMember" },
+	},
+	Value = "WholeTeam",
+	Callback = function(value)
+		-- Preview only: value differs from the label.
+	end,
+})
+PreviewSegmentedLocked:Segmented({
+	Title = "Movement Mode",
+	Desc = "Two choices with icons",
+	Values = {
+		{ Title = "Teleport", Icon = "sparkles" },
+		{ Title = "Walk", Icon = "mouse-pointer-click" },
+	},
+	Value = "Teleport",
+	Callback = function(value)
+		-- Preview only.
+	end,
+})
+
+local PreviewCardGrid = Preview:Section({
+	Title = "CardGrid", Icon = "layout-grid",
+	Desc = "Slot cards, empty slots, locked",
+})
+local PreviewParty = PreviewCardGrid:Group({
+	Title = "Party", Icon = "users",
+})
+PreviewParty:Paragraph({
+	Title = "Party Information",
+	Desc = "Your active team. Party Eleons cannot be released.",
+	Icon = "info",
+})
+PreviewParty:CardGrid({
+	Title = "Party",
+	Desc = "Active team slots",
+	Columns = 3,
+	Slots = 6,
+	EmptyText = "Empty slot",
+	Items = {
+		{
+			Title = "Scovello Lv.21",
+			Desc = "Scorch · Headstrong",
+			Meta = "HP 39",
+			Icon = "flame",
+			Value = "scovello",
+		},
+		{
+			Title = "Telafold Lv.19",
+			Desc = "Readjust · Imaginative",
+			Meta = "HP 56",
+			Icon = "sprout",
+			Value = "telafold",
+		},
+		{
+			Title = "Symphonifly Lv.17",
+			Desc = "Unfiltered · Perceptive",
+			Meta = "HP 53",
+			Icon = "music",
+			Value = "symphonifly",
+		},
+	},
+	Callback = function(slot, item)
+		Window:Notify({
+			Title = "Slot " .. slot,
+			Content = item and item.Title
+				or "Empty slot",
+			Icon = "layout-grid",
+			Kind = "Info",
+			Duration = 3,
+		})
+	end,
+})
+PreviewParty:Pager({
+	Title = "Team",
+	Value = 1,
+	Min = 1,
+	Max = 6,
+	Format = "Team %d",
+	Callback = function(value)
+		Window:Notify({
+			Title = "Team " .. value,
+			Content = "Preview only: the grid keeps "
+				.. "showing the same slots.",
+			Icon = "users",
+			Kind = "Info",
+			Duration = 3,
+		})
+	end,
+})
+local PreviewCardGridLocked = PreviewCardGrid:Group({
+	Title = "Locked Cards", Icon = "lock",
+})
+PreviewCardGridLocked:CardGrid({
+	Title = "Locked Cards",
+	Desc = "One locked card, one empty slot",
+	Columns = 3,
+	Slots = 3,
+	EmptyText = "Empty slot",
+	Items = {
+		{
+			Title = "Cutiquill Lv.5",
+			Desc = "Preview card",
+			Meta = "HP 18",
+			Icon = "leaf",
+			Value = "cutiquill",
+		},
+		{
+			Title = "Locked Card",
+			Desc = "Clicks show a toast",
+			Meta = "Locked",
+			Icon = "lock",
+			Locked = true,
+		},
+	},
+	Callback = function(slot, item)
+		Window:Notify({
+			Title = "Slot " .. slot,
+			Content = item and item.Title
+				or "Empty slot",
+			Icon = "layout-grid",
+			Kind = "Info",
+			Duration = 3,
+		})
+	end,
+})
+
+
+
+local PreviewPager = Preview:Section({
+	Title = "Pager", Icon = "arrow-left-right",
+	Desc = "Previous / label / next, bounds, wrap, locked",
+	Layout = "TwoColumn",
+})
+local PreviewPagerMain = PreviewPager:Group({
+	Title = "Team + Box", Icon = "users", Column = 1,
+})
+PreviewPagerMain:Pager({
+	Title = "Team",
+	Value = 1,
+	Min = 1,
+	Max = 6,
+	Format = "Team %d",
+	Desc = "Arrows dim at Team 1 and Team 6",
+	Callback = function(value)
+		Window:Notify({
+			Title = "Team " .. value,
+			Content = "Preview only.",
+			Icon = "users",
+			Kind = "Info",
+			Duration = 3,
+		})
+	end,
+})
+PreviewPagerMain:Pager({
+	Title = "Box",
+	Value = 1,
+	Min = 1,
+	Max = 4,
+	Format = "Box %d",
+	Wrap = true,
+	Desc = "Wrap: Box 4 goes back to Box 1",
+	Callback = function(value)
+		Window:Notify({
+			Title = "Box " .. value,
+			Content = "Preview only.",
+			Icon = "package",
+			Kind = "Info",
+			Duration = 3,
+		})
+	end,
+})
+local PreviewPagerValues = PreviewPager:Group({
+	Title = "Page + Values", Icon = "file-text", Column = 2,
+})
+PreviewPagerValues:Pager({
+	Title = "Difficulty",
+	Values = { "Easy", "Normal", "Hard", "Expert" },
+	Value = "Normal",
+	Desc = "Values list, Callback gets the value",
+	Callback = function(value)
+		Window:Notify({
+			Title = value,
+			Content = "Preview only.",
+			Icon = "gauge",
+			Kind = "Info",
+			Duration = 3,
+		})
+	end,
+})
+PreviewPagerValues:Pager({
+	Title = "Page",
+	Value = 2,
+	Min = 1,
+	Max = 5,
+	Format = "Page %d",
+	Locked = true,
+	Desc = "Locked: clicks show a toast",
+	Callback = function(value)
+		-- Locked in Preview; never fires from clicks.
 	end,
 })
 
@@ -916,7 +1085,7 @@ PreviewNotifyMore:Button({
 			Window:Notify({
 				Title = "Shiny found",
 				Content = "Identical repeats merge "
-					.. "with an ×N badge.",
+					.. "into one toast.",
 				Icon = "sparkles",
 				Kind = "Success",
 				Duration = 5,
@@ -941,16 +1110,16 @@ PreviewNotifyMore:Button({
 
 -- UI structure API reminders:
 -- Window:SelectHome() -- Home page (sidebar logo click)
--- Battle:Select()     -- Tab, by object; titles may repeat
--- Farm:Select()       -- Tab Section, same shape as Tab
--- Farm:SetLayout("OneColumn") -- Groups stack top-to-bottom
--- Farm:SetLayout("TwoColumn") -- Groups left/right
--- Battle:Lock()       -- user click/Search blocked,
--- Battle:Unlock()     -- Select() from code still works
--- Battle:LockAll()    -- lock this tab's Elements
--- AutoFarm:LockAll()  -- lock one Group's Elements
--- AutoFarm:Destroy()  -- page reflows, canvas shrinks
--- Battle:Destroy()    -- Home can never be destroyed
+-- Preview:Select()    -- Tab, by object; titles may repeat
+-- PreviewPager:Select() -- Tab Section, same shape as Tab
+-- PreviewPager:SetLayout("OneColumn") -- Groups stack
+-- PreviewPager:SetLayout("TwoColumn") -- Groups left/right
+-- Preview:Lock()      -- user click/Search blocked,
+-- Preview:Unlock()    -- Select() from code still works
+-- Preview:LockAll()   -- lock this tab's Elements
+-- PreviewPagerMain:LockAll() -- lock one Group's Elements
+-- PreviewPagerMain:Destroy() -- page reflows, canvas shrinks
+-- Preview:Destroy()   -- Home can never be destroyed
 -- Icons also accept "rbxassetid://..." or a numeric id.
 
 -- Popup example (UI category, modal; not shown on
@@ -1027,9 +1196,11 @@ PreviewNotifyMore:Button({
 -- Window:Notify({ Title = "Saved", Kind = "Success" })
 
 -- Theme example (API only, no Settings picker). Built-in
--- themes: "Midnight Blue" (original default) and
--- "Seoul Midnight" (richer navy, active in this example).
+-- themes: "Midnight Blue" (original default),
+-- "Seoul Midnight" (richer navy), and "Seoul Violet"
+-- (deep violet, active in this example).
 -- SeoulUI:SetTheme("Midnight Blue") returns to the original.
+-- SeoulUI:SetTheme("Seoul Midnight") returns to richer navy.
 -- SeoulUI:AddTheme({
 --     Name = "My Theme",
 --     Accent = SeoulUI:Gradient({

@@ -23,8 +23,10 @@ SeoulUI:Notify({
 | `Duration` | number | Seconds, clamped to 1–15; default 4 |
 | `Kind` | string | `Info`, `Success`, `Warning`, or `Error` |
 
-Identical repeats merge into an ×N badge and restart the timer. Hovering a
-toast pauses its progress. The close X dismisses it with a red hover.
+Identical repeats merge into the existing toast and restart its timer
+(anti-spam). The toast itself shows no ×N count badge; the repeat count only
+appears on the row in the Notifications log. Hovering a toast pauses its
+progress. The close X dismisses it with a red hover.
 
 `Window:Notify(config)` is also available and returns a handle with
 `Close()`.

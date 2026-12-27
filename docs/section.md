@@ -19,8 +19,10 @@ scroll horizontally when they overflow.
 ## Methods
 
 `Select`, `Lock`, `Unlock`, `SetLocked`, `SetTitle`, `SetIcon`, `SetDesc`,
-`SetLayout`, `LockAll`, `UnlockAll`, `Destroy`, plus `Group` and the element
-factories.
+`SetLayout`, `LockAll`, `UnlockAll`, `Destroy`, plus `Group` and all element
+factories: Dropdown, Toggle, Tracker, Code, Slider, Button, Input, Keybind,
+Paragraph, Colorpicker, Divider, Segmented, CardGrid, and Pager. A Tracker
+placed on a Section renders below the Section buttons, only on that page.
 
 ---
 

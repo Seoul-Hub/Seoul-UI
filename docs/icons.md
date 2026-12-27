@@ -28,6 +28,10 @@ Group:Dropdown({
 })
 ```
 
+Segmented options and CardGrid items accept the same icon forms
+(`Icon = "flame"` or an asset id; CardGrid items may use `Image` instead).
+Lucide icons follow the theme; asset images are never tinted.
+
 Icons are loaded at runtime from lucide-roblox. If that download fails,
 letter-chip fallbacks keep the UI usable.
 

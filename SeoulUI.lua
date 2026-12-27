@@ -1,6 +1,6 @@
 --!nonstrict
 --[[
-    Seoul UI 0.1.0 (beta)
+    Seoul UI 0.1.0 beta
     A midnight-blue Roblox UI library with a clean,
     WindUI-style API.
 
@@ -8,7 +8,9 @@
     Popup / Dialog / Notification.
     Elements: Dropdown / Toggle / Tracker / Divider / Code /
     Slider / Button / Input / Keybind / Paragraph /
-    Colorpicker. (Information / Segmented not yet.)
+    Colorpicker / Segmented / CardGrid / Pager.
+    Home is fixed built-in content only and does not
+    accept Elements.
 
     Usage:
         local SeoulUI = loadstring(game:HttpGet(
@@ -32,6 +34,7 @@ local TweenService = game:GetService("TweenService")
 local TeleportService = game:GetService("TeleportService")
 local HttpService = game:GetService("HttpService")
 local MarketplaceService = game:GetService("MarketplaceService")
+local TextService = game:GetService("TextService")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 -- Forward declaration: element builders above the
@@ -140,31 +143,31 @@ end
 -- ============================================================
 local SEOUL_DEFAULT_THEME = {
 	Name = "Midnight Blue",
-	Accent = Color3.fromHex("#4A6BBA"),
-	AccentBright = Color3.fromHex("#6E93D8"),
-	Background = Color3.fromHex("#080D1A"),
-	Sidebar = Color3.fromHex("#0D1730"),
-	Header = Color3.fromHex("#080D1A"),
-	Tab = Color3.fromHex("#101930"),
-	WindowTop = Color3.fromHex("#1A2C52"),
-	WindowMid = Color3.fromHex("#0D1830"),
-	Panel = Color3.fromHex("#111D36"),
-	PanelTop = Color3.fromHex("#182747"),
-	SheetTop = Color3.fromHex("#1E325C"),
-	Sheet = Color3.fromHex("#152544"),
-	Deep = Color3.fromHex("#0C152B"),
-	Element = Color3.fromHex("#21355E"),
-	Button = Color3.fromHex("#21355E"),
-	ButtonHover = Color3.fromHex("#2C4A80"),
-	Outline = Color3.fromHex("#2E4470"),
-	OutlineBright = Color3.fromHex("#3D5A8F"),
+	Accent = Color3.fromHex("#5278C4"),
+	AccentBright = Color3.fromHex("#7FA2E0"),
+	Background = Color3.fromHex("#070C18"),
+	Sidebar = Color3.fromHex("#0C162E"),
+	Header = Color3.fromHex("#070C18"),
+	Tab = Color3.fromHex("#101D3A"),
+	WindowTop = Color3.fromHex("#1C3058"),
+	WindowMid = Color3.fromHex("#0E1A34"),
+	Panel = Color3.fromHex("#121F3B"),
+	PanelTop = Color3.fromHex("#1A2B50"),
+	SheetTop = Color3.fromHex("#223A6B"),
+	Sheet = Color3.fromHex("#172A4E"),
+	Deep = Color3.fromHex("#0B1429"),
+	Element = Color3.fromHex("#243A68"),
+	Button = Color3.fromHex("#243A68"),
+	ButtonHover = Color3.fromHex("#31548F"),
+	Outline = Color3.fromHex("#36527F"),
+	OutlineBright = Color3.fromHex("#4A6CA6"),
 	Text = Color3.fromHex("#FFFFFF"),
 	TextSoft = Color3.fromHex("#E0E7F5"),
-	Muted = Color3.fromHex("#9DB0D0"),
-	Dim = Color3.fromHex("#8597B8"),
-	Icon = Color3.fromHex("#92A4C4"),
-	Toggle = Color3.fromHex("#4A6BBA"),
-	ToggleOff = Color3.fromHex("#2C426E"),
+	Muted = Color3.fromHex("#A9BCDD"),
+	Dim = Color3.fromHex("#8FA3C4"),
+	Icon = Color3.fromHex("#A2B5D6"),
+	Toggle = Color3.fromHex("#5278C4"),
+	ToggleOff = Color3.fromHex("#2E4674"),
 	TagTop = Color3.fromHex("#5B7FD0"),
 	WelcomeTop = Color3.fromHex("#2A4474"),
 	WelcomeMid = Color3.fromHex("#16264A"),
@@ -185,24 +188,24 @@ local SEOUL_MIDNIGHT_THEME = {
 	Background = Color3.fromHex("#050B1D"),
 	Sidebar = Color3.fromHex("#0A1531"),
 	Header = Color3.fromHex("#050B1D"),
-	Tab = Color3.fromHex("#0E1D42"),
-	WindowTop = Color3.fromHex("#16306B"),
-	WindowMid = Color3.fromHex("#0B1A3E"),
-	Panel = Color3.fromHex("#0E1C3F"),
-	PanelTop = Color3.fromHex("#162A5C"),
-	SheetTop = Color3.fromHex("#1D3A78"),
-	Sheet = Color3.fromHex("#14295A"),
-	Deep = Color3.fromHex("#081331"),
-	Element = Color3.fromHex("#1C356E"),
-	Button = Color3.fromHex("#1C356E"),
-	ButtonHover = Color3.fromHex("#2A4C96"),
-	Outline = Color3.fromHex("#2E4E94"),
-	OutlineBright = Color3.fromHex("#4A74C9"),
+	Tab = Color3.fromHex("#10204A"),
+	WindowTop = Color3.fromHex("#18346E"),
+	WindowMid = Color3.fromHex("#0C1C42"),
+	Panel = Color3.fromHex("#101F45"),
+	PanelTop = Color3.fromHex("#1A3066"),
+	SheetTop = Color3.fromHex("#20407F"),
+	Sheet = Color3.fromHex("#162E63"),
+	Deep = Color3.fromHex("#091638"),
+	Element = Color3.fromHex("#203A75"),
+	Button = Color3.fromHex("#203A75"),
+	ButtonHover = Color3.fromHex("#2E529E"),
+	Outline = Color3.fromHex("#35579C"),
+	OutlineBright = Color3.fromHex("#527FD1"),
 	Text = Color3.fromHex("#FFFFFF"),
 	TextSoft = Color3.fromHex("#E6EEFF"),
-	Muted = Color3.fromHex("#AFC2E8"),
-	Dim = Color3.fromHex("#93A9D6"),
-	Icon = Color3.fromHex("#A9C2F2"),
+	Muted = Color3.fromHex("#B4C7EE"),
+	Dim = Color3.fromHex("#9AB0DA"),
+	Icon = Color3.fromHex("#B0C6F5"),
 	Toggle = Color3.fromHex("#3570E8"),
 	ToggleOff = Color3.fromHex("#2A447E"),
 	TagTop = Color3.fromHex("#5E9BFF"),
@@ -214,6 +217,46 @@ local SEOUL_MIDNIGHT_THEME = {
 	NotifTitle = Color3.fromHex("#C9D9FF"),
 	Subtitle = Color3.fromHex("#B4C6EC"),
 	Black = Color3.fromHex("#03071A"),
+}
+-- Built-in alternative: deep violet surfaces with a clear
+-- violet accent. Pink is only a whisper in the brightest
+-- edge/avatar tokens; semantic colors stay fixed.
+local SEOUL_VIOLET_THEME = {
+	Name = "Seoul Violet",
+	Accent = Color3.fromHex("#7C3AED"),
+	AccentBright = Color3.fromHex("#C99CFF"),
+	Background = Color3.fromHex("#0D0718"),
+	Sidebar = Color3.fromHex("#170D2B"),
+	Header = Color3.fromHex("#0D0718"),
+	Tab = Color3.fromHex("#21123D"),
+	WindowTop = Color3.fromHex("#33205C"),
+	WindowMid = Color3.fromHex("#1B1033"),
+	Panel = Color3.fromHex("#1D1236"),
+	PanelTop = Color3.fromHex("#2A1B4D"),
+	SheetTop = Color3.fromHex("#3B2768"),
+	Sheet = Color3.fromHex("#2B1C4F"),
+	Deep = Color3.fromHex("#120A24"),
+	Element = Color3.fromHex("#34215E"),
+	Button = Color3.fromHex("#34215E"),
+	ButtonHover = Color3.fromHex("#4A2F82"),
+	Outline = Color3.fromHex("#5B4390"),
+	OutlineBright = Color3.fromHex("#8266B8"),
+	Text = Color3.fromHex("#FFFFFF"),
+	TextSoft = Color3.fromHex("#F1EAFE"),
+	Muted = Color3.fromHex("#CDBCEC"),
+	Dim = Color3.fromHex("#B7A6DE"),
+	Icon = Color3.fromHex("#C4AEEB"),
+	Toggle = Color3.fromHex("#7C3AED"),
+	ToggleOff = Color3.fromHex("#46306F"),
+	TagTop = Color3.fromHex("#8B5CF6"),
+	WelcomeTop = Color3.fromHex("#4C2A85"),
+	WelcomeMid = Color3.fromHex("#2A1850"),
+	WelcomeBottom = Color3.fromHex("#170D30"),
+	AvatarTop = Color3.fromHex("#F6EFFF"),
+	AvatarMid = Color3.fromHex("#D8B4FE"),
+	NotifTitle = Color3.fromHex("#DDD0FA"),
+	Subtitle = Color3.fromHex("#C9B8EA"),
+	Black = Color3.fromHex("#07040F"),
 }
 -- Public token name -> live palette field used by builders.
 local SEOUL_TOKEN_FIELD = {
@@ -248,8 +291,11 @@ C.accent2 = C.accent
 local seoulThemes = {
 	["Midnight Blue"] = SEOUL_DEFAULT_THEME,
 	["Seoul Midnight"] = SEOUL_MIDNIGHT_THEME,
+	["Seoul Violet"] = SEOUL_VIOLET_THEME,
 }
-local seoulThemeOrder = { "Midnight Blue", "Seoul Midnight" }
+local seoulThemeOrder = {
+	"Midnight Blue", "Seoul Midnight", "Seoul Violet",
+}
 local seoulCurrentTheme = "Midnight Blue"
 local seoulActiveTheme = SEOUL_DEFAULT_THEME
 local seoulThemeListeners = {}
@@ -438,6 +484,9 @@ local function seoulApplyTheme(theme)
 		local ok = pcall(function()
 			for _, attr in ipairs({
 				"SeoulBaseColor", "SeoulHoverColor",
+				"SeoulBaseStrokeColor",
+				"SeoulHoverStrokeColor",
+				"SeoulBaseTextColor",
 			}) do
 				local value = obj:GetAttribute(attr)
 				if typeof(value) == "string" then
@@ -494,7 +543,8 @@ function SeoulGetTheme()
 	return seoulCurrentTheme, tokens
 end
 function SeoulRemoveTheme(name)
-	if name == "Midnight Blue" or name == "Seoul Midnight" then
+	if name == "Midnight Blue" or name == "Seoul Midnight"
+		or name == "Seoul Violet" then
 		warn("[Seoul UI] Built-in theme cannot be removed: "
 			.. tostring(name))
 		return false
@@ -573,6 +623,322 @@ local FONTM = Enum.Font.GothamMedium
 -- Element so indentation lines up like real code.
 local FONTCODE = Enum.Font.Code
 
+-- Auto-hide scrollbars: every ScrollingFrame made
+-- through mk() registers here once. The thumb shows
+-- ONLY while actually scrolling (CanvasPosition really
+-- moving, wheel over the frame, drag/touch, or a press
+-- on the scrollbar edge) and fades out ~2s after the
+-- scrolling stops. Hovering or resting the mouse over
+-- the page never shows it and never holds it: there is
+-- deliberately no MouseEnter activity. Only
+-- transparency is
+-- animated, never ScrollBarThickness, so layout,
+-- canvas and clipping never shift. The Section bar's
+-- custom thumb joins the same registry through
+-- seoulAttachScrollbarThumb. One coalesced timer
+-- thread per frame (deadline-based, no polling loop
+-- left running), and Destroying disconnects every
+-- connection the entry owns; the central input
+-- connections disconnect when the last frame dies.
+local SEOUL_SCROLLBAR_IDLE = 2
+local seoulScrollbarEntries = {}
+local seoulScrollbarCentral = {}
+local function seoulScrollbarFade(entry)
+	entry.State = "hidden"
+	if entry.Tween then entry.Tween:Cancel() end
+	local fadeTween = TweenService:Create(entry.Obj,
+		TweenInfo.new(0.3, Enum.EasingStyle.Quad,
+			Enum.EasingDirection.Out),
+		{ ScrollBarImageTransparency = 1 })
+	entry.Tween = fadeTween
+	fadeTween:Play()
+	if entry.Thumb and not entry.Thumb.Parent then
+		entry.Thumb = nil
+	end
+	if entry.Thumb then
+		if entry.ThumbTween then
+			entry.ThumbTween:Cancel()
+		end
+		local thumbFade = TweenService:Create(
+			entry.Thumb,
+			TweenInfo.new(0.3, Enum.EasingStyle.Quad,
+				Enum.EasingDirection.Out),
+			{ BackgroundTransparency = 1 })
+		entry.ThumbTween = thumbFade
+		thumbFade:Play()
+	end
+end
+local function seoulScrollbarShow(entry)
+	if entry.Destroyed then return end
+	entry.Deadline = os.clock() + SEOUL_SCROLLBAR_IDLE
+	if entry.State ~= "shown" then
+		entry.State = "shown"
+		if entry.Tween then entry.Tween:Cancel() end
+		local showTween = TweenService:Create(
+			entry.Obj, TweenInfo.new(0.15),
+			{ ScrollBarImageTransparency =
+				entry.Resting })
+		entry.Tween = showTween
+		showTween:Play()
+		if entry.Thumb and not entry.Thumb.Parent then
+			entry.Thumb = nil
+		end
+		if entry.Thumb then
+			if entry.ThumbTween then
+				entry.ThumbTween:Cancel()
+			end
+			local thumbShow = TweenService:Create(
+				entry.Thumb, TweenInfo.new(0.15),
+				{ BackgroundTransparency =
+					entry.ThumbResting })
+			entry.ThumbTween = thumbShow
+			thumbShow:Play()
+		end
+	end
+	if not entry.TimerArmed then
+		entry.TimerArmed = true
+		task.spawn(function()
+			while not entry.Destroyed do
+				local waitFor = entry.Deadline
+					- os.clock()
+				if waitFor <= 0
+					and not entry.Pressed then
+					break
+				end
+				task.wait(math.min(
+					math.max(waitFor, 0.05), 0.25))
+			end
+			entry.TimerArmed = false
+			if not entry.Destroyed
+				and entry.State == "shown"
+				and not entry.Pressed
+				and os.clock() >= entry.Deadline then
+				seoulScrollbarFade(entry)
+			end
+		end)
+	end
+end
+local function seoulScrollbarIsShown(scrollObj)
+	local node = scrollObj
+	while node do
+		if node:IsA("GuiObject")
+			and not node.Visible then
+			return false
+		end
+		if node:IsA("ScreenGui")
+			and not node.Enabled then
+			return false
+		end
+		node = node.Parent
+	end
+	return true
+end
+local function seoulScrollbarPointerActivity(input,
+	pressed)
+	local pointer = input.Position
+	for scrollObj, entry in pairs(
+		seoulScrollbarEntries) do
+		if not entry.Destroyed
+			and seoulScrollbarIsShown(scrollObj) then
+			local absPos = scrollObj.AbsolutePosition
+			local absSize = scrollObj.AbsoluteSize
+			local inside = pointer.X >= absPos.X
+				and pointer.X
+					<= absPos.X + absSize.X
+				and pointer.Y >= absPos.Y
+				and pointer.Y
+					<= absPos.Y + absSize.Y
+			if inside then
+				if pressed then
+					-- A press only counts on the
+					-- scrollbar edge itself (right
+					-- strip for Y, bottom for X).
+					-- Clicking controls in the page
+					-- must not summon or hold the
+					-- bar; a drag-scroll still shows
+					-- it through CanvasPosition.
+					local dir = scrollObj.ScrollingDirection
+					local onEdge = false
+					if dir == Enum.ScrollingDirection.Y
+						or dir == Enum.ScrollingDirection.XY then
+						onEdge = pointer.X
+							>= absPos.X + absSize.X - 18
+					end
+					if dir == Enum.ScrollingDirection.X
+						or dir == Enum.ScrollingDirection.XY then
+						onEdge = onEdge or pointer.Y
+							>= absPos.Y + absSize.Y - 18
+					end
+					if onEdge then
+						entry.Pressed = true
+						seoulScrollbarShow(entry)
+					end
+				else
+					-- Wheel over the frame.
+					seoulScrollbarShow(entry)
+				end
+			end
+		end
+	end
+end
+local function seoulScrollbarEnsureCentral()
+	if #seoulScrollbarCentral > 0 then return end
+	table.insert(seoulScrollbarCentral,
+		UIS.InputBegan:Connect(function(input)
+			if input.UserInputType
+					== Enum.UserInputType
+						.MouseButton1
+				or input.UserInputType
+					== Enum.UserInputType.Touch then
+				seoulScrollbarPointerActivity(input,
+					true)
+			end
+		end))
+	table.insert(seoulScrollbarCentral,
+		UIS.InputEnded:Connect(function(input)
+			if input.UserInputType
+					== Enum.UserInputType
+						.MouseButton1
+				or input.UserInputType
+					== Enum.UserInputType.Touch then
+				for _, entry in pairs(
+					seoulScrollbarEntries) do
+					if entry.Pressed then
+						entry.Pressed = false
+						seoulScrollbarShow(entry)
+					end
+				end
+			end
+		end))
+	-- A press released outside the window never sends
+	-- InputEnded; focus loss clears it so the bar can
+	-- never be held forever by a stuck Pressed flag.
+	table.insert(seoulScrollbarCentral,
+		UIS.WindowFocusReleased:Connect(function()
+			for _, entry in pairs(
+				seoulScrollbarEntries) do
+				if entry.Pressed then
+					entry.Pressed = false
+					seoulScrollbarShow(entry)
+				end
+			end
+		end))
+	table.insert(seoulScrollbarCentral,
+		UIS.InputChanged:Connect(function(input)
+			if input.UserInputType
+				== Enum.UserInputType.MouseWheel then
+				seoulScrollbarPointerActivity(input)
+			end
+		end))
+end
+local function seoulScrollbarCleanup(entry)
+	if entry.Destroyed then return end
+	entry.Destroyed = true
+	seoulScrollbarEntries[entry.Obj] = nil
+	if entry.Tween then
+		entry.Tween:Cancel()
+		entry.Tween = nil
+	end
+	if entry.ThumbTween then
+		entry.ThumbTween:Cancel()
+		entry.ThumbTween = nil
+	end
+	for _, conn in ipairs(entry.Connections) do
+		conn:Disconnect()
+	end
+	entry.Connections = {}
+	if next(seoulScrollbarEntries) == nil then
+		for _, conn in ipairs(
+			seoulScrollbarCentral) do
+			conn:Disconnect()
+		end
+		seoulScrollbarCentral = {}
+	end
+end
+local function seoulRegisterScrollbar(scrollObj)
+	if seoulScrollbarEntries[scrollObj] then return end
+	scrollObj.ScrollBarThickness = 3
+	scrollObj.ScrollBarImageColor3 = C.accent
+	scrollObj.ScrollBarImageTransparency = 0.2
+	local entry = {
+		Obj = scrollObj,
+		Resting = 0.2,
+		LastCanvas = scrollObj.CanvasPosition,
+		Thumb = nil, ThumbResting = 0.2,
+		State = "shown", Deadline = 0,
+		TimerArmed = false, Destroyed = false,
+		Pressed = false,
+		Tween = nil, ThumbTween = nil,
+		Connections = {},
+	}
+	seoulScrollbarEntries[scrollObj] = entry
+	seoulScrollbarEnsureCentral()
+	local function onActivity()
+		seoulScrollbarShow(entry)
+	end
+	-- Real movement only: layout refits that rewrite
+	-- the same CanvasPosition (Tracker refresh, canvas
+	-- refit on the Preview page) must not keep
+	-- resetting the idle deadline.
+	table.insert(entry.Connections, scrollObj
+		:GetPropertyChangedSignal("CanvasPosition")
+		:Connect(function()
+			local pos = scrollObj.CanvasPosition
+			if (pos - entry.LastCanvas).Magnitude > 0.5 then
+				entry.LastCanvas = pos
+				onActivity()
+			end
+		end))
+	-- Becoming visible shows the bar briefly for
+	-- discoverability, but only from hidden: repeated
+	-- Visible toggles never extend a shown bar.
+	table.insert(entry.Connections, scrollObj
+		:GetPropertyChangedSignal("Visible")
+		:Connect(function()
+			if scrollObj.Visible
+				and entry.State ~= "shown" then
+				onActivity()
+			end
+		end))
+	-- Opening an ancestor (Settings panel,
+	-- Notifications sheet, Dropdown container)
+	-- shows the bar briefly again.
+	local ancestor = scrollObj.Parent
+	while ancestor do
+		if ancestor:IsA("GuiObject") then
+			local watched = ancestor
+			table.insert(entry.Connections, watched
+				:GetPropertyChangedSignal("Visible")
+				:Connect(function()
+					if watched.Visible
+						and entry.State ~= "shown"
+						and seoulScrollbarIsShown(
+							scrollObj) then
+						onActivity()
+					end
+				end))
+		end
+		ancestor = ancestor.Parent
+	end
+	table.insert(entry.Connections,
+		scrollObj.Destroying:Connect(function()
+			seoulScrollbarCleanup(entry)
+		end))
+	-- Visible briefly on creation so scrollability is
+	-- discoverable, then the idle fade takes over.
+	seoulScrollbarShow(entry)
+end
+-- Custom thumbs (Section bar) fade with their frame.
+local function seoulAttachScrollbarThumb(scrollObj,
+	thumbObj)
+	seoulRegisterScrollbar(scrollObj)
+	local entry = seoulScrollbarEntries[scrollObj]
+	if not entry then return end
+	entry.Thumb = thumbObj
+	entry.ThumbResting = thumbObj.BackgroundTransparency
+	seoulScrollbarShow(entry)
+end
+
 local function mk(class, parent, props): any
 	local o = Instance.new(class)
 	for k, v in pairs(props or {}) do o[k] = v end
@@ -580,6 +946,9 @@ local function mk(class, parent, props): any
 	-- Theme binding: recolored live by SetTheme.
 	for k, v in pairs(props or {}) do
 		if seoulParseColor(v) then seoulBindColor(o, k) end
+	end
+	if class == "ScrollingFrame" then
+		seoulRegisterScrollbar(o)
 	end
 	return o
 end
@@ -732,22 +1101,50 @@ local function button(parent, text, x, y, w, h, size): any
 	corner(b, 10)
 	stroke(b)
 	seoulAttrObjects[b] = true
-	seoulHover(b, function()
-		local hoverHex = b:GetAttribute("SeoulHoverColor")
-		TweenService:Create(b, TweenInfo.new(0.15), {
-			BackgroundColor3 = hoverHex
-				and Color3.fromHex(hoverHex)
-				or C.hover,
+	-- One interaction language for every button()-built
+	-- control (Dropdown field/rows, Segmented pills,
+	-- Keybind, Colorpicker, Paragraph, Popup/Dialog,
+	-- Home/Settings buttons): hover lifts the fill and
+	-- brightens the outline, press lifts one step more,
+	-- release/leave settles back. Colors come from the
+	-- SeoulBase/SeoulHover attributes when the caller set
+	-- them, so variants, locked (base == hover: no lift,
+	-- no press) and close/Cancel red keep their meaning.
+	-- Nothing moves: only colors tween, 0.15s in and out.
+	local hovered, pressed = false, false
+	local restingStroke, restingStrokeT = nil, nil
+	local function baseColor()
+		local hex = b:GetAttribute("SeoulBaseColor")
+		return hex and Color3.fromHex(hex) or C.button
+	end
+	local function hoverColor()
+		local hex = b:GetAttribute("SeoulHoverColor")
+		return hex and Color3.fromHex(hex) or C.hover
+	end
+	local function settle()
+		local target = pressed
+			and hoverColor():Lerp(Color3.new(1, 1, 1), 0.10)
+			or hovered and hoverColor() or baseColor()
+		TweenService:Create(b, TweenInfo.new(0.12), {
+			BackgroundColor3 = target,
 		}):Play()
-		-- Optional hover-only stroke/text (close & Cancel
-		-- buttons): red appears on hover, never resting.
+	end
+	seoulHover(b, function()
+		hovered = true
+		local edgeObj = b:FindFirstChildOfClass("UIStroke")
+		if edgeObj and restingStroke == nil then
+			restingStroke = edgeObj.Color
+			restingStrokeT = edgeObj.Transparency
+		end
+		settle()
 		local hoverStroke =
 			b:GetAttribute("SeoulHoverStrokeColor")
-		local edgeObj = b:FindFirstChildOfClass("UIStroke")
-		if hoverStroke and edgeObj then
+		if edgeObj then
 			TweenService:Create(edgeObj,
 				TweenInfo.new(0.15), {
-					Color = Color3.fromHex(hoverStroke),
+					Color = hoverStroke
+						and Color3.fromHex(hoverStroke)
+						or C.outlineBright,
 					Transparency = 0,
 				}):Play()
 		end
@@ -759,30 +1156,62 @@ local function button(parent, text, x, y, w, h, size): any
 			}):Play()
 		end
 	end, function()
-		local baseHex = b:GetAttribute("SeoulBaseColor")
-		TweenService:Create(b, TweenInfo.new(0.15), {
-			BackgroundColor3 = baseHex
-				and Color3.fromHex(baseHex) or C.button,
-		}):Play()
+		hovered, pressed = false, false
+		settle()
 		local baseStroke =
 			b:GetAttribute("SeoulBaseStrokeColor")
 		local edgeObj = b:FindFirstChildOfClass("UIStroke")
-		if baseStroke and edgeObj then
+		if edgeObj then
 			TweenService:Create(edgeObj,
 				TweenInfo.new(0.15), {
-					Color = Color3.fromHex(baseStroke),
-					Transparency =
-						b:GetAttribute(
+					Color = baseStroke
+						and Color3.fromHex(baseStroke)
+						or restingStroke or C.border,
+					Transparency = baseStroke
+						and (b:GetAttribute(
 							"SeoulBaseStrokeTransparency")
-						or 0.05,
+							or 0.05)
+						or restingStrokeT or 0.05,
 				}):Play()
 		end
+		restingStroke, restingStrokeT = nil, nil
 		local baseText =
 			b:GetAttribute("SeoulBaseTextColor")
 		if baseText then
 			TweenService:Create(b, TweenInfo.new(0.15), {
 				TextColor3 = Color3.fromHex(baseText),
 			}):Play()
+		end
+	end)
+	b.InputBegan:Connect(function(input)
+		if input.UserInputType
+			~= Enum.UserInputType.MouseButton1
+			and input.UserInputType
+				~= Enum.UserInputType.Touch then
+			return
+		end
+		if seoulHoverBlocked
+			and b:GetAttribute("SeoulHoverExempt") ~= true then
+			return
+		end
+		-- Locked controls set base == hover; pressing
+		-- them must not pretend they responded.
+		if seoulHex(baseColor()) == seoulHex(hoverColor()) then
+			return
+		end
+		pressed = true
+		settle()
+	end)
+	b.InputEnded:Connect(function(input)
+		if input.UserInputType
+			~= Enum.UserInputType.MouseButton1
+			and input.UserInputType
+				~= Enum.UserInputType.Touch then
+			return
+		end
+		if pressed then
+			pressed = false
+			settle()
 		end
 	end)
 	return b
@@ -920,6 +1349,8 @@ local function rowCheck(row, selected)
 	row.BackgroundColor3 = selected and C.accent or C.panel2
 	row:SetAttribute("SeoulBaseColor",
 		selected and seoulHex(C.accent) or seoulHex(C.element))
+	row:SetAttribute("SeoulHoverColor",
+		selected and seoulHex(C.tagTop) or seoulHex(C.hover))
 	for _, child in ipairs(row:GetChildren()) do
 		if child.Name == "RowCheck" then child:Destroy() end
 	end
@@ -939,8 +1370,8 @@ end
 -- ELEMENTS (separate category from the UI structure:
 -- Window / Tab / Tab Section / Group). Toggle, Dropdown,
 -- Slider, Button, Input, Keybind, Paragraph,
--- Colorpicker, Tracker, and Code live here;
--- Information and Segmented join in their own stages.
+-- Colorpicker, Segmented, CardGrid, Pager, Tracker,
+-- and Code live here.
 -- ============================================================
 -- Element foundation: Flag registry + SafeCallback, shared
 -- by every value element (Dropdown, Toggle, later Slider/
@@ -1044,13 +1475,18 @@ end
 local function seoulFocusStroke(obj, focused)
 	local edge = obj and obj:FindFirstChildOfClass("UIStroke")
 	if edge then
-		edge.Color = focused and C.accentBright or C.border
-		edge.Transparency = focused and 0 or 0.05
+		TweenService:Create(edge, TweenInfo.new(0.15), {
+			Color = focused and C.accentBright or C.border,
+			Transparency = focused and 0 or 0.05,
+		}):Play()
 	end
 end
 local function seoulVariantColors(variant)
 	if variant == "Primary" then
-		return C.accent, C.accentBright, C.accentBright, C.text
+		-- Hover lifts to TagTop, not AccentBright:
+		-- in Seoul Midnight AccentBright is cyan and
+		-- a whole cyan button breaks the palette.
+		return C.accent, C.tagTop, C.accentBright, C.text
 	elseif variant == "Tertiary" then
 		return C.deep, C.element, C.border, C.textSoft
 	elseif variant == "Destructive" then
@@ -1281,8 +1717,32 @@ function SeoulToggle(config)
 			entry[1].Visible = visible
 		end
 	end
-	function self:Lock() self.Locked = true end
-	function self:Unlock() self.Locked = false end
+	local function applyLockedVisual()
+		if titleLabel then
+			titleLabel.TextColor3 = self.Locked
+				and C.muted or (compact and C.textSoft or C.text)
+		end
+		if descLabel then
+			descLabel.TextColor3 = self.Locked
+				and C.dim or C.muted
+		end
+		pill.BackgroundTransparency = self.Locked and 0.35 or 0
+		knob.BackgroundTransparency = self.Locked and 0.3 or 0
+		if rowIcon and not tonumber(config.Icon)
+			and string.sub(tostring(config.Icon), 1, 13)
+				~= "rbxassetid://" then
+			seoulTweenIconColor(rowIcon,
+				self.Locked and C.dim or C.icon)
+		end
+	end
+	function self:Lock()
+		self.Locked = true
+		applyLockedVisual()
+	end
+	function self:Unlock()
+		self.Locked = false
+		applyLockedVisual()
+	end
 	-- One physical row can represent several settings
 	-- (Auto Farm Wild/Enraged/Keeper): the registered
 	-- Flag follows the setting currently shown.
@@ -1299,29 +1759,54 @@ function SeoulToggle(config)
 		end
 	end
 	seoulHover(hit, function()
+		if self.Locked then return end
 		local edge = pill:FindFirstChildOfClass("UIStroke")
 		if edge then
-			edge.Color = C.accentBright
-			edge.Transparency = 0
+			TweenService:Create(edge, TweenInfo.new(0.15), {
+				Color = C.accentBright, Transparency = 0,
+			}):Play()
+		end
+		if chip then
+			TweenService:Create(chip, TweenInfo.new(0.15), {
+				BackgroundColor3 = C.hover,
+			}):Play()
+		end
+		if rowIcon and not tonumber(config.Icon)
+			and string.sub(tostring(config.Icon), 1, 13)
+				~= "rbxassetid://" then
+			seoulTweenIconColor(rowIcon, C.textSoft)
+		end
+		if descLabel then
+			TweenService:Create(descLabel,
+				TweenInfo.new(0.15),
+				{ TextColor3 = C.textSoft }):Play()
 		end
 	end, function()
 		local edge = pill:FindFirstChildOfClass("UIStroke")
 		if edge then
-			edge.Color = C.outlineBright
-			edge.Transparency = 0.15
-		end
-	end)
-	if chip then
-		seoulHover(hit, function()
-			TweenService:Create(chip, TweenInfo.new(0.15), {
-				BackgroundColor3 = C.hover,
+			TweenService:Create(edge, TweenInfo.new(0.15), {
+				Color = C.outlineBright, Transparency = 0.15,
 			}):Play()
-		end, function()
+		end
+		if chip then
 			TweenService:Create(chip, TweenInfo.new(0.15), {
 				BackgroundColor3 = C.element,
 			}):Play()
-		end)
-	end
+		end
+		if rowIcon and not tonumber(config.Icon)
+			and string.sub(tostring(config.Icon), 1, 13)
+				~= "rbxassetid://" then
+			seoulTweenIconColor(rowIcon,
+				self.Locked and C.dim or C.icon)
+		end
+		if descLabel then
+			TweenService:Create(descLabel,
+				TweenInfo.new(0.15),
+				{ TextColor3 = self.Locked
+					and C.dim or C.muted }):Play()
+		end
+	end)
+	applyLockedVisual()
 	hit.MouseButton1Click:Connect(function()
 		if self.Locked then return end
 		local nextValue = not self.Value
@@ -1620,11 +2105,29 @@ function SeoulSlider(config)
 			end
 		end))
 	seoulHover(hit, function()
-		knobStroke.Color = C.accentBright
-		knobStroke.Transparency = 0
+		if self.Locked then return end
+		TweenService:Create(knobStroke,
+			TweenInfo.new(0.15), {
+				Color = C.accentBright, Transparency = 0,
+			}):Play()
+		TweenService:Create(fill, TweenInfo.new(0.15), {
+			BackgroundColor3 = C.tagTop,
+		}):Play()
+		TweenService:Create(titleLabel,
+			TweenInfo.new(0.15),
+			{ TextColor3 = C.textSoft }):Play()
 	end, function()
-		knobStroke.Color = C.border
-		knobStroke.Transparency = 0.05
+		TweenService:Create(knobStroke,
+			TweenInfo.new(0.15), {
+				Color = C.border, Transparency = 0.05,
+			}):Play()
+		TweenService:Create(fill, TweenInfo.new(0.15), {
+			BackgroundColor3 = C.accent,
+		}):Play()
+		TweenService:Create(titleLabel,
+			TweenInfo.new(0.15),
+			{ TextColor3 = self.Locked
+				and C.dim or C.muted }):Play()
 	end)
 	valueBox.Focused:Connect(function()
 		seoulFocusStroke(valueBox, true)
@@ -1747,29 +2250,46 @@ function SeoulButton(config)
 			-- and border stay the variant's own colors.
 			hover = SEOUL_CLOSE_HOVER_COLOR
 		end
-		btn.BackgroundColor3 = pressed and hover
+		local target = pressed
+			and hover:Lerp(Color3.new(1, 1, 1), 0.08)
 			or hovered and hover or base
+		TweenService:Create(btn, TweenInfo.new(0.12), {
+			BackgroundColor3 = target,
+		}):Play()
 		btn:SetAttribute("SeoulBaseColor", seoulHex(base))
 		btn:SetAttribute("SeoulHoverColor", seoulHex(hover))
 		local closeLike = self.Icon == "x"
 			or seoulIsCloseTitle(self.Title)
-		btnStroke.Color = hovered and not self.Locked
-			and (closeLike
-				and SEOUL_CLOSE_HOVER_STROKE
-				or C.accentBright) or edge
-		if iconObj then
+		TweenService:Create(btnStroke,
+			TweenInfo.new(0.15), {
+				Color = hovered and not self.Locked
+					and (closeLike
+						and SEOUL_CLOSE_HOVER_STROKE
+						or C.accentBright) or edge,
+				Transparency = hovered and not self.Locked
+					and 0 or 0.05,
+			}):Play()
+		if iconObj and typeof(self.Icon) == "string"
+			and string.sub(self.Icon, 1, 13)
+				~= "rbxassetid://" then
 			seoulTweenIconColor(iconObj, self.Locked
 				and C.dim or (closeLike
 					and (hovered or pressed)
-					and Color3.new(1, 1, 1) or C.icon))
+					and Color3.new(1, 1, 1)
+					or hovered and C.textSoft or C.icon))
 		end
-		btnStroke.Transparency = hovered and not self.Locked
-			and 0 or 0.05
-		titleLabel.TextColor3 = closeLike
-			and (hovered or pressed)
-			and not self.Locked
-			and Color3.new(1, 1, 1) or textColor
-		descLabel.TextColor3 = self.Locked and C.dim or C.muted
+		TweenService:Create(titleLabel,
+			TweenInfo.new(0.15), {
+				TextColor3 = closeLike
+					and (hovered or pressed)
+					and not self.Locked
+					and Color3.new(1, 1, 1) or textColor,
+			}):Play()
+		TweenService:Create(descLabel,
+			TweenInfo.new(0.15), {
+				TextColor3 = self.Locked and C.dim
+					or hovered and C.textSoft or C.muted,
+			}):Play()
 	end
 	local function layoutButton()
 		btn.Size = UDim2.fromOffset(width - 36, 44)
@@ -1969,9 +2489,6 @@ function SeoulInput(config)
 			ScrollingDirection = Enum.ScrollingDirection.Y,
 			ElasticBehavior =
 				Enum.ElasticBehavior.WhenScrollable,
-			ScrollBarThickness = 3,
-			ScrollBarImageColor3 = C.accent,
-			ScrollBarImageTransparency = 0.2,
 			ClipsDescendants = true, ZIndex = baseZ + 1,
 		})
 	end
@@ -2135,21 +2652,34 @@ function SeoulInput(config)
 	end
 	seoulHover(field, function()
 		if not self.Locked and not textBox:IsFocused() then
-			field.BackgroundColor3 = C.hover
+			TweenService:Create(field, TweenInfo.new(0.15), {
+				BackgroundColor3 = C.hover,
+			}):Play()
+			TweenService:Create(fieldStroke,
+				TweenInfo.new(0.15), {
+					Color = C.outlineBright,
+					Transparency = 0,
+				}):Play()
 		end
 	end, function()
-		field.BackgroundColor3 = self.Locked
-			and C.deep or C.element
+		TweenService:Create(field, TweenInfo.new(0.15), {
+			BackgroundColor3 = self.Locked
+				and C.deep or C.element,
+		}):Play()
+		if not textBox:IsFocused() then
+			TweenService:Create(fieldStroke,
+				TweenInfo.new(0.15), {
+					Color = C.border, Transparency = 0.05,
+				}):Play()
+		end
 	end)
 	seoulCloseHover(clearBtn, clearCircle, clearIcon,
 		function() return C.icon end)
 	textBox.Focused:Connect(function()
-		fieldStroke.Color = C.accentBright
-		fieldStroke.Transparency = 0
+		seoulFocusStroke(field, true)
 	end)
 	textBox.FocusLost:Connect(function()
-		fieldStroke.Color = C.border
-		fieldStroke.Transparency = 0.05
+		seoulFocusStroke(field, false)
 		if self.Locked then
 			textBox.Text = self.Value
 			layoutInput()
@@ -2486,8 +3016,7 @@ function SeoulKeybind(config)
 	return self
 end
 
--- SeoulParagraph: formal Paragraph Element, separate
--- from the smaller Information block. Its own inset
+-- SeoulParagraph: formal Paragraph Element. Its own inset
 -- box (one theme step brighter than the Group panel,
 -- 16px padding) wraps an optional large Thumbnail, a
 -- small Image beside the
@@ -2735,6 +3264,8 @@ function SeoulParagraph(config)
 					edgeObj.Color = edge
 					edgeObj.Transparency = 0.05
 				end
+				btn:SetAttribute("SeoulHoverStrokeColor",
+					seoulHex(edge))
 				if not self.Locked
 					and (buttonConfig.Icon == "x"
 						or seoulIsCloseTitle(
@@ -3631,6 +4162,1258 @@ function SeoulColorpicker(config)
 	return self
 end
 
+-- SeoulSegmented: single-select pill row (the Seoul Hub
+-- Farm Target Wild / Enraged / Keeper control), with the
+-- original metrics: its own sub-panel on the shared
+-- boxed-Element inset (18 from the Group edge, applied
+-- by the Group layout like Paragraph/Tracker/Code;
+-- corner 12, sheet fill, outline at 0.25),
+-- label 12 medium at 14,6 inside it, pills 32 high
+-- at y30 with corner 10 and gap 8, the active pill
+-- accent blue and the rest the panel fill, both
+-- outlined, hover lifting either state to the
+-- sheet-top tone like Seoul Hub. Text hierarchy uses
+-- theme tokens only: label Muted (readable, not dim),
+-- active pill white + bold, inactive Muted + medium
+-- brightening to TextSoft on hover, locked Dim (the
+-- locked selection stays Muted + bold so it is still
+-- identifiable), Desc Dim below the label.
+-- The element is 84 high (panel 76 + the usual 8 gap),
+-- or 98 with a Desc line inside the panel. Values
+-- accept plain strings and
+-- { Title, Icon, Value } tables (Icon is a Lucide name,
+-- "rbxassetid://...", or a numeric asset id; asset icons
+-- are never tinted). Value may also be a 1-based index.
+-- Create/Refresh never fire Callback; clicking the
+-- already-selected pill never re-fires it; Lock blocks
+-- clicks, never Set, so config Load always applies.
+--   local FarmTarget = Group:Segmented({
+--       Title = "Farm Target",
+--       Values = { "Wild", "Enraged", "Keeper" },
+--       Value = "Wild", Flag = "FarmTarget",
+--       Callback = function(value)
+--           -- value is the selected option value
+--       end,
+--   })
+--   FarmTarget:Set("Enraged")
+--   FarmTarget:Refresh({ "Wild", "Keeper" })
+function SeoulSegmentedHeight(segmentedConfig)
+	return segmentedConfig and segmentedConfig.Desc
+		and 98 or 84
+end
+function SeoulSegmented(config)
+	config = config or {}
+	local height = SeoulSegmentedHeight(config)
+	local root, x, y, width = seoulElementRoot(config, height)
+	local baseZ = config.ZIndex or 1
+	local function normalizeValues(values)
+		local normalized = {}
+		for _, option in ipairs(values or {}) do
+			if typeof(option) ~= "table" then
+				table.insert(normalized, {
+					Value = option,
+					Label = tostring(option),
+				})
+			else
+				local value = option.Value
+				if value == nil then value = option.Title end
+				if value == nil then value = option.Label end
+				table.insert(normalized, {
+					Value = value,
+					Label = option.Label or option.Title
+						or tostring(value),
+					Icon = option.Icon or option.Image,
+					Locked = option.Locked == true,
+				})
+			end
+		end
+		if #normalized > 6 then
+			warn("[Seoul UI] Segmented shows at most "
+				.. "6 options; extra options are ignored")
+			while #normalized > 6 do
+				table.remove(normalized)
+			end
+		end
+		return normalized
+	end
+	local self = {
+		Type = "Segmented", Title = config.Title,
+		Desc = config.Desc, Icon = config.Icon,
+		Values = normalizeValues(config.Values),
+		Value = nil, Flag = config.Flag,
+		Locked = config.Locked == true,
+		Width = width, Height = height,
+		Root = root, Objects = { { root, 0, 0 } },
+		_destroyed = false, _onHeightChanged = nil,
+		_container = nil,
+	}
+	local function findOption(value)
+		for _, option in ipairs(self.Values) do
+			if option.Value == value then return option end
+		end
+		return nil
+	end
+	-- Initial Value: exact option value first, then a
+	-- 1-based index, then the first option. Create never
+	-- fires Callback.
+	if findOption(config.Value) then
+		self.Value = config.Value
+	elseif typeof(config.Value) == "number"
+		and self.Values[config.Value] then
+		self.Value = self.Values[config.Value].Value
+	elseif self.Values[1] then
+		self.Value = self.Values[1].Value
+	end
+	local panel = frame(root, 0, 0, width,
+		height - 8, C.sheet, 12)
+	panel.ZIndex = baseZ
+	stroke(panel, C.border, 1, 0.25)
+	local titleLabel = label(panel, config.Title or "",
+		14, 6, width - 52, 18, 12, FONTM, C.muted)
+	titleLabel.ZIndex = baseZ + 1
+	titleLabel.TextTruncate = Enum.TextTruncate.AtEnd
+	local descLabel = label(panel, config.Desc or "",
+		14, 24, width - 52, 16, 13, FONT, C.dim)
+	descLabel.ZIndex = baseZ + 1
+	descLabel.TextTruncate = Enum.TextTruncate.AtEnd
+	local titleIcon = nil
+	local lockObj = nil
+	local pills = {}
+	local function buildPills()
+		for _, pill in ipairs(pills) do
+			pill.Button:Destroy()
+		end
+		pills = {}
+		for _, option in ipairs(self.Values) do
+			local btn = button(panel, "", 14, 30, 80, 32, 13)
+			btn.ZIndex = baseZ + 1
+			local textLabel = label(btn, option.Label,
+				0, 0, 80, 32, 13, FONTM, C.text,
+				Enum.TextXAlignment.Center)
+			textLabel.ZIndex = baseZ + 2
+			textLabel.TextTruncate =
+				Enum.TextTruncate.AtEnd
+			local pill = {
+				Option = option, Button = btn,
+				Label = textLabel, IconObj = nil,
+				-- Token names, resolved at hover time
+				-- so SetTheme never leaves stale colors.
+				TextToken = "muted",
+				HoverTextToken = "textSoft",
+				IconTinted = false,
+			}
+			-- Text/icon hover follows the same gate as
+			-- the pill background (button helper): the
+			-- Popup gate clears and restores both.
+			seoulHover(btn, function()
+				TweenService:Create(textLabel,
+					TweenInfo.new(0.15), {
+						TextColor3 = C[pill.HoverTextToken],
+					}):Play()
+				if pill.IconObj and pill.IconTinted then
+					TweenService:Create(pill.IconObj,
+						TweenInfo.new(0.15), {
+							ImageColor3 =
+								C[pill.HoverTextToken],
+						}):Play()
+				end
+			end, function()
+				TweenService:Create(textLabel,
+					TweenInfo.new(0.15), {
+						TextColor3 = C[pill.TextToken],
+					}):Play()
+				if pill.IconObj and pill.IconTinted then
+					TweenService:Create(pill.IconObj,
+						TweenInfo.new(0.15), {
+							ImageColor3 = C[pill.TextToken],
+						}):Play()
+				end
+			end)
+			btn.MouseButton1Click:Connect(function()
+				if self._destroyed then return end
+				if self.Locked or option.Locked then
+					seoulLockedToast(self.Title)
+					return
+				end
+				if option.Value == self.Value then
+					return
+				end
+				self:Set(option.Value, true)
+			end)
+			table.insert(pills, pill)
+		end
+	end
+	local function layoutSegmented()
+		local nextHeight = self.Desc and 98 or 84
+		local changedHeight = nextHeight ~= self.Height
+		self.Height = nextHeight
+		root.Size = UDim2.fromOffset(width, nextHeight)
+		local panelW = width
+		panel.Size = UDim2.fromOffset(panelW,
+			nextHeight - 8)
+		if titleIcon then
+			titleIcon:Destroy()
+			titleIcon = nil
+		end
+		if lockObj then
+			lockObj:Destroy()
+			lockObj = nil
+		end
+		local textX = 14
+		if self.Icon ~= nil then
+			titleIcon = seoulElementIcon(panel, self.Icon,
+				14, 7, 16,
+				self.Locked and C.dim or C.muted)
+			titleIcon.ZIndex = baseZ + 2
+			textX = 36
+		end
+		titleLabel.Text = tostring(self.Title or "")
+		titleLabel.Position = UDim2.fromOffset(textX, 6)
+		titleLabel.Size = UDim2.fromOffset(
+			math.max(40, panelW - textX
+				- (self.Locked and 36 or 14)), 18)
+		titleLabel.TextColor3 = self.Locked
+			and C.dim or C.muted
+		descLabel.Text = tostring(self.Desc or "")
+		descLabel.Visible = self.Desc ~= nil
+		descLabel.Position = UDim2.fromOffset(textX, 24)
+		descLabel.Size = UDim2.fromOffset(
+			math.max(40, panelW - textX - 14), 16)
+		descLabel.TextColor3 = C.dim
+		if self.Locked then
+			lockObj = icon(panel, "lock",
+				panelW - 30, 7, 16, C.dim)
+			lockObj.ZIndex = baseZ + 2
+			self.LockIcon = lockObj
+		else
+			self.LockIcon = nil
+		end
+		local pillY = self.Desc and 44 or 30
+		local count = math.max(1, #pills)
+		local gap = 8
+		local innerW = panelW - 28
+		-- Fractional widths keep every pill exactly the
+		-- same width and the row flush at panelW-14;
+		-- rounding here made the last pill wider and its
+		-- centered text sit off the shared rhythm.
+		local pillW = (innerW - gap * (count - 1)) / count
+		for index, pill in ipairs(pills) do
+			local option = pill.Option
+			local selected = option.Value == self.Value
+			local pillX = 14 + (index - 1) * (pillW + gap)
+			local thisW = pillW
+			local btn = pill.Button
+			btn.Position = UDim2.fromOffset(pillX, pillY)
+			btn.Size = UDim2.fromOffset(thisW, 32)
+			local base, hover, edge, textColor
+			local textToken, hoverTextToken
+			if self.Locked or option.Locked then
+				base, hover = C.deep, C.deep
+				edge = selected and C.outlineBright
+					or C.border
+				textColor = selected and C.muted or C.dim
+				textToken = selected and "muted" or "dim"
+				hoverTextToken = textToken
+			elseif selected then
+				base, hover = C.accent, C.tagTop
+				edge, textColor = C.border, C.text
+				textToken, hoverTextToken = "text", "text"
+			else
+				base, hover = C.sheet, C.sheetTop
+				edge, textColor = C.border, C.muted
+				textToken = "muted"
+				hoverTextToken = "textSoft"
+			end
+			pill.TextToken = textToken
+			pill.HoverTextToken = hoverTextToken
+			btn.BackgroundColor3 = base
+			btn:SetAttribute("SeoulBaseColor",
+				seoulHex(base))
+			btn:SetAttribute("SeoulHoverColor",
+				seoulHex(hover))
+			local edgeObj =
+				btn:FindFirstChildOfClass("UIStroke")
+			if edgeObj then
+				edgeObj.Color = edge
+				edgeObj.Transparency = 0.25
+			end
+			if pill.IconObj then
+				pill.IconObj:Destroy()
+				pill.IconObj = nil
+			end
+			pill.Label.Text = option.Label
+			pill.Label.TextColor3 = textColor
+			pill.Label.Font = selected and FONTB or FONTM
+			pill.Label.TextXAlignment =
+				Enum.TextXAlignment.Center
+			pill.Label.TextYAlignment =
+				Enum.TextYAlignment.Center
+			if option.Icon ~= nil then
+				-- Center the icon+gap+text group as one
+				-- unit, measured with the real font so
+				-- bold/medium never shifts the group.
+				-- The label box is exactly the measured
+				-- text width; a wider asymmetric box
+				-- would re-center the text off-axis.
+				local textW = TextService:GetTextSize(
+					option.Label, 13, pill.Label.Font,
+					Vector2.new(10000, 32)).X
+				local labelW = math.min(textW,
+					math.max(20, thisW - 38))
+				local groupW = labelW + 22
+				local startX = (thisW - groupW) / 2
+				pill.IconObj = seoulElementIcon(btn,
+					option.Icon, startX, 8, 16, textColor)
+				-- Only Lucide icons are tinted; asset
+				-- icons keep their own colors on hover.
+				pill.IconTinted =
+					typeof(option.Icon) == "string"
+					and string.sub(option.Icon, 1, 13)
+						~= "rbxassetid://"
+				pill.IconObj.ZIndex = baseZ + 2
+				pill.Label.Position =
+					UDim2.fromOffset(startX + 22, 0)
+				pill.Label.Size =
+					UDim2.fromOffset(labelW, 32)
+			else
+				-- No icon: the label spans the full pill
+				-- so Center alignment is the pill center,
+				-- identical for every option and weight.
+				pill.Label.Position =
+					UDim2.fromOffset(0, 0)
+				pill.Label.Size =
+					UDim2.fromOffset(thisW, 32)
+			end
+		end
+		if changedHeight and self._onHeightChanged then
+			self._onHeightChanged(nextHeight)
+		end
+	end
+	function self:Set(value, fireCallback)
+		local option = findOption(value)
+		if not option and typeof(value) == "number"
+			and self.Values[value] then
+			option = self.Values[value]
+		end
+		if not option then return false end
+		local changed = option.Value ~= self.Value
+		self.Value = option.Value
+		layoutSegmented()
+		if fireCallback then
+			-- Config Load applies through Callback even
+			-- when the value already matches; user clicks
+			-- on the selected pill never reach Set.
+			SeoulSafeCallback(config.Callback, self.Value)
+			if changed then seoulFlagChanged(self) end
+		end
+		return true
+	end
+	function self:Refresh(values)
+		self.Values = normalizeValues(values)
+		if not findOption(self.Value) then
+			self.Value = self.Values[1]
+				and self.Values[1].Value or nil
+		end
+		buildPills()
+		layoutSegmented()
+		return true
+	end
+	function self:ConfigValue()
+		return self.Value
+	end
+	function self:ApplyConfig(value)
+		return self:Set(value, true)
+	end
+	function self:SetTitle(text)
+		self.Title = text
+		layoutSegmented()
+	end
+	function self:SetDesc(text)
+		self.Desc = text
+		layoutSegmented()
+	end
+	function self:SetIcon(value)
+		self.Icon = value
+		layoutSegmented()
+	end
+	function self:SetPosition(newX, newY)
+		x, y = newX, newY
+		root.Position = UDim2.fromOffset(x, y)
+	end
+	function self:SetWidth(newWidth)
+		width = math.max(160, newWidth or width)
+		self.Width = width
+		layoutSegmented()
+	end
+	function self:SetVisible(visible)
+		root.Visible = visible == true
+	end
+	function self:Lock()
+		self.Locked = true
+		layoutSegmented()
+	end
+	function self:Unlock()
+		self.Locked = false
+		layoutSegmented()
+	end
+	function self:Destroy()
+		if self._destroyed then return false end
+		self._destroyed = true
+		SeoulUnregisterFlag(self)
+		root:Destroy()
+		return true
+	end
+	self.TitleLabel, self.DescLabel = titleLabel, descLabel
+	buildPills()
+	layoutSegmented()
+	SeoulRegisterFlag(self)
+	return self
+end
+
+-- SeoulCardGrid: slot cards in a grid (the Seoul Hub
+-- Party layout, generalized): Columns x rows of equal
+-- cards, each with an optional Image/Icon on the left,
+-- Title, Desc, and a small Meta line under them (for
+-- example "HP 39"); slots without an item show
+-- EmptyText. Clicking a card fires Callback(slot, item)
+-- with item nil for an empty slot. Narrow containers
+-- drop columns (cards never go under ~148px) and the
+-- height reflows. Asset images are never tinted;
+-- Lucide icons follow the theme. Lock blocks clicks
+-- (element-wide or per item), never SetItems/SetSlot.
+-- Display/action only: Flag is ignored, nothing saved.
+--   local Party = Group:CardGrid({
+--       Title = "Party", Columns = 3, Slots = 6,
+--       EmptyText = "Empty slot",
+--       Items = {
+--           {
+--               Title = "Scovello Lv.21",
+--               Desc = "Scorch - Headstrong",
+--               Meta = "HP 39",
+--               Image = "rbxassetid://123456789",
+--               Value = "scovello",
+--           },
+--       },
+--       Callback = function(slot, item)
+--           -- slot clicked; item is nil when empty
+--       end,
+--   })
+--   Party:SetSlot(4, { Title = "Cutiquill Lv.5" })
+--   Party:ClearSlot(1)
+local SEOUL_CARD_H = 84
+local SEOUL_CARD_GAP = 12
+local function seoulCardGridCols(columns, width)
+	local fit = math.floor((width + SEOUL_CARD_GAP)
+		/ (148 + SEOUL_CARD_GAP))
+	return math.clamp(math.min(columns, fit), 1, 6)
+end
+function SeoulCardGridHeight(gridConfig, gridWidth)
+	gridConfig = gridConfig or {}
+	local columns = math.clamp(math.floor(
+		tonumber(gridConfig.Columns) or 3), 1, 6)
+	local slots = math.clamp(math.floor(
+		tonumber(gridConfig.Slots) or 6), 1, 24)
+	local cols = seoulCardGridCols(columns,
+		math.max(160, gridWidth or 792))
+	local rows = math.ceil(slots / cols)
+	return rows * SEOUL_CARD_H
+		+ (rows - 1) * SEOUL_CARD_GAP
+end
+function SeoulCardGrid(config)
+	config = config or {}
+	if config.Flag ~= nil then
+		warn("[Seoul UI] CardGrid is display content "
+			.. "and is never saved; Flag ignored")
+	end
+	local function normalizeItem(item)
+		if typeof(item) ~= "table" then return nil end
+		return {
+			Title = item.Title, Desc = item.Desc,
+			Meta = item.Meta,
+			Image = item.Image, Icon = item.Icon,
+			Value = item.Value,
+			Locked = item.Locked == true,
+		}
+	end
+	local function normalizeItems(items)
+		local normalized, count = {}, 0
+		if typeof(items) == "table" then
+			for index, item in pairs(items) do
+				if typeof(index) == "number"
+					and index >= 1 then
+					local entry = normalizeItem(item)
+					if entry then
+						normalized[index] = entry
+						count = math.max(count, index)
+					end
+				end
+			end
+		end
+		return normalized, count
+	end
+	local initialItems, initialCount =
+		normalizeItems(config.Items)
+	local slots = math.clamp(math.floor(
+		tonumber(config.Slots)
+			or math.max(1, initialCount)), 1, 24)
+	if initialCount > slots then
+		slots = math.min(24, initialCount)
+	end
+	local height = SeoulCardGridHeight({
+		Columns = config.Columns, Slots = slots,
+	}, config.Width)
+	local root, x, y, width =
+		seoulElementRoot(config, height)
+	local baseZ = config.ZIndex or 1
+	local self = {
+		Type = "CardGrid", Title = config.Title,
+		Desc = config.Desc, Icon = config.Icon,
+		Columns = math.clamp(math.floor(
+			tonumber(config.Columns) or 3), 1, 6),
+		Slots = slots, Items = initialItems,
+		EmptyText = config.EmptyText or "Empty slot",
+		Locked = config.Locked == true,
+		Width = width, Height = height,
+		Root = root, Objects = { { root, 0, 0 } },
+		_destroyed = false, _onHeightChanged = nil,
+		_container = nil, Cards = {},
+	}
+	local function refreshSearchText()
+		local parts = { "cardgrid cards slots" }
+		for _, item in pairs(self.Items) do
+			if item.Title then
+				table.insert(parts, tostring(item.Title))
+			end
+			if item.Desc then
+				table.insert(parts, tostring(item.Desc))
+			end
+		end
+		self.SearchText = table.concat(parts, " ")
+	end
+	local cardObjs = {}
+	local function layoutCardGrid()
+		local cols = seoulCardGridCols(self.Columns, width)
+		local rows = math.ceil(self.Slots / cols)
+		local nextHeight = rows * SEOUL_CARD_H
+			+ (rows - 1) * SEOUL_CARD_GAP
+		local changedHeight = nextHeight ~= self.Height
+		self.Height = nextHeight
+		root.Size = UDim2.fromOffset(width, nextHeight)
+		for _, obj in ipairs(cardObjs) do
+			obj:Destroy()
+		end
+		cardObjs = {}
+		self.Cards = {}
+		-- Fractional widths: every card exactly equal
+		-- and the row flush with the root edges.
+		local cardW = (width
+			- SEOUL_CARD_GAP * (cols - 1)) / cols
+		for slot = 1, self.Slots do
+			local item = self.Items[slot]
+			local col = (slot - 1) % cols
+			local row = math.floor((slot - 1) / cols)
+			local cardX = col * (cardW + SEOUL_CARD_GAP)
+			local cardY = row
+				* (SEOUL_CARD_H + SEOUL_CARD_GAP)
+			local locked = self.Locked
+				or (item and item.Locked)
+			local card = button(root, "", cardX, cardY,
+				cardW, SEOUL_CARD_H, 13)
+			card.ZIndex = baseZ
+			corner(card, 12)
+			card.ClipsDescendants = true
+			local base = locked and C.black or C.deep
+			local hover = locked and C.black or C.element
+			card.BackgroundColor3 = base
+			card:SetAttribute("SeoulBaseColor",
+				seoulHex(base))
+			card:SetAttribute("SeoulHoverColor",
+				seoulHex(hover))
+			local edgeObj =
+				card:FindFirstChildOfClass("UIStroke")
+			if edgeObj then
+				edgeObj.Color = C.border
+				edgeObj.Transparency = 0.25
+			end
+			card:SetAttribute("SeoulBaseStrokeColor",
+				seoulHex(C.border))
+			card:SetAttribute(
+				"SeoulBaseStrokeTransparency", 0.25)
+			card:SetAttribute("SeoulHoverStrokeColor",
+				seoulHex(locked and C.border
+					or C.outlineBright))
+			table.insert(cardObjs, card)
+			self.Cards[slot] = card
+			if item then
+				local imageValue = item.Image or item.Icon
+				local textX = 16
+				if imageValue ~= nil then
+					local imageObj = seoulElementIcon(
+						card, imageValue, 14, 16, 52,
+						locked and C.dim or C.icon)
+					imageObj.ZIndex = baseZ + 1
+					textX = 78
+				end
+				local textW = math.max(40,
+					cardW - textX - 14
+						- (locked and 20 or 0))
+				local titleLabel = label(card,
+					tostring(item.Title or ""), textX, 13,
+					textW, 19, 14, FONTB,
+					locked and C.dim or C.text)
+				titleLabel.ZIndex = baseZ + 1
+				titleLabel.TextTruncate =
+					Enum.TextTruncate.AtEnd
+				if item.Desc then
+					local descLabel = label(card,
+						tostring(item.Desc), textX, 34,
+						textW, item.Meta and 18 or 34,
+						12, FONT,
+						locked and C.dim or C.muted)
+					descLabel.ZIndex = baseZ + 1
+					descLabel.TextWrapped = true
+					descLabel.TextYAlignment =
+						Enum.TextYAlignment.Top
+					if item.Meta then
+						descLabel.TextTruncate =
+							Enum.TextTruncate.AtEnd
+					end
+				end
+				if item.Meta then
+					local metaLabel = label(card,
+						tostring(item.Meta), textX, 54,
+						textW, 17, 12, FONT,
+						locked and C.dim or C.muted)
+					metaLabel.ZIndex = baseZ + 1
+					metaLabel.TextTruncate =
+						Enum.TextTruncate.AtEnd
+				end
+			else
+				local emptyLabel = label(card,
+					tostring(self.EmptyText), 16, 0,
+					math.max(40, cardW - 32
+						- (locked and 20 or 0)),
+					SEOUL_CARD_H, 13, FONT, C.dim)
+				emptyLabel.ZIndex = baseZ + 1
+				emptyLabel.TextTruncate =
+					Enum.TextTruncate.AtEnd
+			end
+			if locked then
+				local lockObj = icon(card, "lock",
+					cardW - 30, 12, 16, C.dim)
+				lockObj.ZIndex = baseZ + 2
+			end
+			local slotIndex, slotItem = slot, item
+			card.MouseButton1Click:Connect(function()
+				if self._destroyed then return end
+				if self.Locked
+					or (slotItem and slotItem.Locked) then
+					seoulLockedToast(self.Title
+						or "CardGrid")
+					return
+				end
+				SeoulSafeCallback(config.Callback,
+					slotIndex, slotItem)
+			end)
+		end
+		refreshSearchText()
+		if changedHeight and self._onHeightChanged then
+			SeoulSafeCallback(self._onHeightChanged,
+				nextHeight)
+		end
+	end
+	function self:SetItems(items)
+		local normalized, count = normalizeItems(items)
+		self.Items = normalized
+		if count > self.Slots then
+			self.Slots = math.min(24, count)
+		end
+		layoutCardGrid()
+		return true
+	end
+	function self:SetSlot(slot, item)
+		slot = math.floor(tonumber(slot) or 0)
+		if slot < 1 or slot > 24 then return false end
+		self.Items[slot] = normalizeItem(item)
+		if slot > self.Slots then self.Slots = slot end
+		layoutCardGrid()
+		return true
+	end
+	function self:ClearSlot(slot)
+		slot = math.floor(tonumber(slot) or 0)
+		if slot < 1 or slot > self.Slots then
+			return false
+		end
+		self.Items[slot] = nil
+		layoutCardGrid()
+		return true
+	end
+	function self:SetColumns(columns)
+		self.Columns = math.clamp(math.floor(
+			tonumber(columns) or self.Columns), 1, 6)
+		layoutCardGrid()
+	end
+	function self:SetSlots(nextSlots)
+		self.Slots = math.clamp(math.floor(
+			tonumber(nextSlots) or self.Slots), 1, 24)
+		layoutCardGrid()
+	end
+	function self:SetEmptyText(text)
+		self.EmptyText = text or "Empty slot"
+		layoutCardGrid()
+	end
+	function self:SetTitle(text)
+		self.Title = text
+	end
+	function self:SetDesc(text)
+		self.Desc = text
+	end
+	function self:SetPosition(newX, newY)
+		x, y = newX, newY
+		root.Position = UDim2.fromOffset(x, y)
+	end
+	function self:SetWidth(newWidth)
+		local nextWidth = math.max(160, newWidth or width)
+		if nextWidth == width then return end
+		width = nextWidth
+		self.Width = width
+		layoutCardGrid()
+	end
+	function self:SetVisible(visible)
+		root.Visible = visible == true
+	end
+	function self:Lock()
+		self.Locked = true
+		layoutCardGrid()
+	end
+	function self:Unlock()
+		self.Locked = false
+		layoutCardGrid()
+	end
+	function self:Destroy()
+		if self._destroyed then return false end
+		self._destroyed = true
+		root:Destroy()
+		return true
+	end
+	layoutCardGrid()
+	return self
+end
+
+
+-- SeoulPager: previous / label / next row (the Seoul
+-- Hub Party Team 1 arrows, generalized). The cluster
+-- is centered: arrow buttons 54x36, a bold center
+-- label, optional Icon before the label and a lock
+-- icon after the right arrow when Locked. Numeric
+-- mode steps Value between Min and Max (Step 1 by
+-- default); Values mode steps through a list instead
+-- (plain strings or { Title, Value } tables) and
+-- Callback receives the selected entry's Value.
+-- Format formats the center label ("Team %d"); with
+-- Values it may use %s for the entry label or %d for
+-- its index. Without Format the label is
+-- "Title Value" in numeric mode and the entry label
+-- in Values mode. At a bound the arrow dims and does
+-- nothing, unless Wrap is on. Create never fires
+-- Callback; arrow clicks and Next/Previous do;
+-- Set(value, fireCallback) only fires when asked, so
+-- config Load applies through Callback. Lock blocks
+-- clicks, never Set/Next/Previous.
+--   local Team = Group:Pager({
+--       Title = "Team", Value = 1, Min = 1, Max = 6,
+--       Format = "Team %d", Flag = "Team",
+--       Callback = function(value)
+--           -- value is the selected team number
+--       end,
+--   })
+--   Team:Next()
+--   Team:Set(3)
+function SeoulPagerHeight(pagerConfig)
+	return pagerConfig and pagerConfig.Desc and 56 or 36
+end
+function SeoulPager(config)
+	config = config or {}
+	local height = SeoulPagerHeight(config)
+	local root, x, y, width = seoulElementRoot(config, height)
+	local baseZ = config.ZIndex or 1
+	local function normalizeValues(values)
+		if typeof(values) ~= "table" or #values == 0 then
+			return nil
+		end
+		local normalized = {}
+		for _, option in ipairs(values) do
+			if typeof(option) ~= "table" then
+				table.insert(normalized, {
+					Value = option,
+					Label = tostring(option),
+				})
+			else
+				local optionValue = option.Value
+				if optionValue == nil then
+					optionValue = option.Title
+				end
+				if optionValue == nil then
+					optionValue = option.Label
+				end
+				table.insert(normalized, {
+					Value = optionValue,
+					Label = option.Label or option.Title
+						or tostring(optionValue),
+				})
+			end
+		end
+		return normalized
+	end
+	local self = {
+		Type = "Pager",
+		Title = config.Title or config.Label,
+		Label = config.Label or config.Title,
+		Desc = config.Desc, Icon = config.Icon,
+		Values = normalizeValues(config.Values),
+		Min = 1, Max = 10,
+		Step = math.max(0.0001,
+			math.abs(tonumber(config.Step) or 1)),
+		Format = config.Format,
+		Wrap = config.Wrap == true,
+		Value = nil, Index = nil,
+		Flag = config.Flag,
+		Locked = config.Locked == true,
+		Width = width, Height = height,
+		Root = root, Objects = { { root, 0, 0 } },
+		_destroyed = false, _onHeightChanged = nil,
+		_container = nil,
+	}
+	if self.Values then
+		self.Min, self.Max = 1, #self.Values
+		self.Step = math.max(1, math.floor(self.Step))
+		local foundIndex = nil
+		for index, option in ipairs(self.Values) do
+			if option.Value == config.Value then
+				foundIndex = index
+				break
+			end
+		end
+		if not foundIndex
+			and typeof(config.Value) == "number" then
+			foundIndex = math.clamp(
+				math.floor(config.Value), 1, #self.Values)
+		end
+		self.Index = foundIndex or 1
+		self.Value = self.Values[self.Index].Value
+	else
+		self.Min = tonumber(config.Min) or 1
+		self.Max = tonumber(config.Max)
+			or math.max(10, tonumber(config.Value) or 1)
+		if self.Min > self.Max then
+			warn("[Seoul UI] Pager Min is above Max; "
+				.. "swapping them")
+			self.Min, self.Max = self.Max, self.Min
+		end
+		self.Value = math.clamp(
+			tonumber(config.Value) or self.Min,
+			self.Min, self.Max)
+	end
+	local function current()
+		return self.Values and self.Index or self.Value
+	end
+	local function formatNumber(numberValue)
+		if numberValue == math.floor(numberValue) then
+			return string.format("%d", numberValue)
+		end
+		return string.format("%g", numberValue)
+	end
+	local function displayText()
+		if self.Values then
+			local entry = self.Values[self.Index]
+			local entryLabel = entry and entry.Label or ""
+			if self.Format then
+				local arg = entryLabel
+				if string.find(self.Format, "%%[dif]") then
+					arg = self.Index
+				end
+				local ok, text = pcall(string.format,
+					self.Format, arg)
+				if ok then return text end
+			end
+			return entryLabel
+		end
+		if self.Format then
+			local ok, text = pcall(string.format,
+				self.Format, self.Value)
+			if ok then return text end
+		end
+		if self.Title then
+			return tostring(self.Title) .. " "
+				.. formatNumber(self.Value)
+		end
+		return formatNumber(self.Value)
+	end
+	local function canStep(direction)
+		if self.Min >= self.Max then return false end
+		if self.Wrap then return true end
+		if direction < 0 then
+			return current() > self.Min
+		end
+		return current() < self.Max
+	end
+	local prevBtn = button(root, "", 0, 0, 54, 36, 13)
+	prevBtn.ZIndex = baseZ
+	local nextBtn = button(root, "", 0, 0, 54, 36, 13)
+	nextBtn.ZIndex = baseZ
+	local prevIcon = icon(prevBtn, "chevron-left",
+		18, 9, 18, C.textSoft)
+	prevIcon.ZIndex = baseZ + 1
+	local nextIcon = icon(nextBtn, "chevron-right",
+		18, 9, 18, C.textSoft)
+	nextIcon.ZIndex = baseZ + 1
+	local centerLabel = label(root, "", 0, 0, 110, 36,
+		14, FONTB, C.text, Enum.TextXAlignment.Center)
+	centerLabel.ZIndex = baseZ + 1
+	centerLabel.TextTruncate = Enum.TextTruncate.AtEnd
+	local descLabel = label(root, "", 0, 40, width, 16,
+		13, FONT, C.dim, Enum.TextXAlignment.Center)
+	descLabel.ZIndex = baseZ + 1
+	descLabel.TextTruncate = Enum.TextTruncate.AtEnd
+	local iconObj = nil
+	local lockObj = icon(root, "lock", 0, 10, 16, C.dim)
+	lockObj.ZIndex = baseZ + 1
+	lockObj.Visible = false
+	local prevHovered, nextHovered = false, false
+	local function styleArrow(btn, arrowIcon, enabled, hovered)
+		local base = enabled and C.button or C.deep
+		local hover = enabled and C.hover or C.deep
+		btn.BackgroundColor3 = hovered and hover or base
+		btn:SetAttribute("SeoulBaseColor", seoulHex(base))
+		btn:SetAttribute("SeoulHoverColor", seoulHex(hover))
+		local edgeObj = btn:FindFirstChildOfClass("UIStroke")
+		if edgeObj then
+			edgeObj.Color = C.border
+			edgeObj.Transparency = 0.25
+		end
+		btn:SetAttribute("SeoulBaseStrokeColor",
+			seoulHex(C.border))
+		btn:SetAttribute("SeoulBaseStrokeTransparency", 0.25)
+		btn:SetAttribute("SeoulHoverStrokeColor",
+			seoulHex(enabled and C.outlineBright or C.border))
+		local iconColor = C.dim
+		if enabled then
+			iconColor = hovered and C.text or C.textSoft
+		end
+		if arrowIcon:IsA("ImageLabel") then
+			arrowIcon.ImageColor3 = iconColor
+		else
+			local glyph =
+				arrowIcon:FindFirstChildOfClass("TextLabel")
+			if glyph then glyph.TextColor3 = iconColor end
+		end
+	end
+	-- Arrow glyphs brighten on hover through the same
+	-- gate as the button fill (Popup clears both).
+	seoulHover(prevBtn, function()
+		prevHovered = true
+		styleArrow(prevBtn, prevIcon,
+			not self.Locked and canStep(-1), true)
+	end, function()
+		prevHovered = false
+		styleArrow(prevBtn, prevIcon,
+			not self.Locked and canStep(-1), false)
+	end)
+	seoulHover(nextBtn, function()
+		nextHovered = true
+		styleArrow(nextBtn, nextIcon,
+			not self.Locked and canStep(1), true)
+	end, function()
+		nextHovered = false
+		styleArrow(nextBtn, nextIcon,
+			not self.Locked and canStep(1), false)
+	end)
+	local function layoutPager()
+		local nextHeight = self.Desc and 56 or 36
+		local changedHeight = nextHeight ~= self.Height
+		self.Height = nextHeight
+		root.Size = UDim2.fromOffset(width, nextHeight)
+		if iconObj then
+			iconObj:Destroy()
+			iconObj = nil
+		end
+		local text = displayText()
+		centerLabel.Text = text
+		centerLabel.TextColor3 = self.Locked
+			and C.dim or C.text
+		local arrowW, gap = 54, 12
+		local iconW = self.Icon ~= nil and 24 or 0
+		local lockW = self.Locked and 24 or 0
+		local maxLabelW = math.max(40, width
+			- arrowW * 2 - gap * 2 - iconW - lockW)
+		local textW = TextService:GetTextSize(text, 14,
+			FONTB, Vector2.new(10000, 36)).X
+		local labelW = math.min(maxLabelW,
+			math.max(84, textW + 8))
+		local clusterW = arrowW * 2 + gap * 2
+			+ iconW + labelW + lockW
+		local startX = (width - clusterW) / 2
+		prevBtn.Position = UDim2.fromOffset(startX, 0)
+		local centerX = startX + arrowW + gap
+		if self.Icon ~= nil then
+			iconObj = seoulElementIcon(root, self.Icon,
+				centerX, 10, 16,
+				self.Locked and C.dim or C.muted)
+			iconObj.ZIndex = baseZ + 1
+			centerX += iconW
+		end
+		centerLabel.Position =
+			UDim2.fromOffset(centerX, 0)
+		centerLabel.Size = UDim2.fromOffset(labelW, 36)
+		local nextX = centerX + labelW + gap
+		nextBtn.Position = UDim2.fromOffset(nextX, 0)
+		lockObj.Visible = self.Locked
+		lockObj.Position =
+			UDim2.fromOffset(nextX + arrowW + 8, 10)
+		descLabel.Text = tostring(self.Desc or "")
+		descLabel.Visible = self.Desc ~= nil
+		descLabel.Size = UDim2.fromOffset(width, 16)
+		styleArrow(prevBtn, prevIcon,
+			not self.Locked and canStep(-1), prevHovered)
+		styleArrow(nextBtn, nextIcon,
+			not self.Locked and canStep(1), nextHovered)
+		local parts = { "pager previous next" }
+		if self.Title then
+			table.insert(parts, tostring(self.Title))
+		end
+		if self.Desc then
+			table.insert(parts, tostring(self.Desc))
+		end
+		table.insert(parts, text)
+		if self.Values then
+			for _, option in ipairs(self.Values) do
+				table.insert(parts, option.Label)
+			end
+		end
+		self.SearchText = table.concat(parts, " ")
+		if changedHeight and self._onHeightChanged then
+			self._onHeightChanged(nextHeight)
+		end
+	end
+	local function applyCurrent(nextCurrent, fireCallback)
+		local changed = nextCurrent ~= current()
+		if self.Values then
+			self.Index = nextCurrent
+			self.Value = self.Values[self.Index].Value
+		else
+			self.Value = nextCurrent
+		end
+		layoutPager()
+		if fireCallback then
+			-- Config Load applies through Callback even
+			-- when the value already matches; bound
+			-- arrow clicks never reach here.
+			SeoulSafeCallback(config.Callback, self.Value)
+			if changed then seoulFlagChanged(self) end
+		end
+		return changed
+	end
+	local function stepBy(direction, fireCallback)
+		local target = current() + direction * self.Step
+		if target < self.Min then
+			if not self.Wrap or self.Min >= self.Max then
+				return false
+			end
+			target = self.Max
+		elseif target > self.Max then
+			if not self.Wrap or self.Min >= self.Max then
+				return false
+			end
+			target = self.Min
+		end
+		return applyCurrent(target, fireCallback)
+	end
+	prevBtn.MouseButton1Click:Connect(function()
+		if self._destroyed then return end
+		if self.Locked then
+			seoulLockedToast(self.Title or "Pager")
+			return
+		end
+		stepBy(-1, true)
+	end)
+	nextBtn.MouseButton1Click:Connect(function()
+		if self._destroyed then return end
+		if self.Locked then
+			seoulLockedToast(self.Title or "Pager")
+			return
+		end
+		stepBy(1, true)
+	end)
+	function self:Set(value, fireCallback)
+		if self.Values then
+			local foundIndex = nil
+			for index, option in ipairs(self.Values) do
+				if option.Value == value then
+					foundIndex = index
+					break
+				end
+			end
+			if not foundIndex
+				and typeof(value) == "number" then
+				foundIndex = math.clamp(
+					math.floor(value), 1, #self.Values)
+			end
+			if not foundIndex then return false end
+			applyCurrent(foundIndex, fireCallback)
+			return true
+		end
+		local numberValue = tonumber(value)
+		if not numberValue then return false end
+		applyCurrent(math.clamp(numberValue,
+			self.Min, self.Max), fireCallback)
+		return true
+	end
+	function self:Next(fireCallback)
+		if fireCallback == nil then fireCallback = true end
+		return stepBy(1, fireCallback)
+	end
+	function self:Previous(fireCallback)
+		if fireCallback == nil then fireCallback = true end
+		return stepBy(-1, fireCallback)
+	end
+	function self:SetMin(value)
+		if self.Values then
+			warn("[Seoul UI] Pager Min follows Values; "
+				.. "SetMin ignored")
+			return false
+		end
+		local numberValue = tonumber(value)
+		if not numberValue then return false end
+		self.Min = numberValue
+		if self.Min > self.Max then self.Max = self.Min end
+		if self.Value < self.Min then
+			applyCurrent(self.Min, false)
+			seoulFlagChanged(self)
+		else
+			layoutPager()
+		end
+		return true
+	end
+	function self:SetMax(value)
+		if self.Values then
+			warn("[Seoul UI] Pager Max follows Values; "
+				.. "SetMax ignored")
+			return false
+		end
+		local numberValue = tonumber(value)
+		if not numberValue then return false end
+		self.Max = numberValue
+		if self.Max < self.Min then self.Min = self.Max end
+		if self.Value > self.Max then
+			applyCurrent(self.Max, false)
+			seoulFlagChanged(self)
+		else
+			layoutPager()
+		end
+		return true
+	end
+	function self:SetFormat(formatText)
+		self.Format = formatText
+		layoutPager()
+	end
+	function self:SetValues(values)
+		local normalized = normalizeValues(values)
+		if not normalized then
+			warn("[Seoul UI] Pager SetValues needs a "
+				.. "non-empty list; ignored")
+			return false
+		end
+		local keepIndex = self.Index or 1
+		self.Values = normalized
+		self.Min, self.Max = 1, #normalized
+		self.Step = math.max(1, math.floor(self.Step))
+		local foundIndex = nil
+		for index, option in ipairs(normalized) do
+			if option.Value == self.Value then
+				foundIndex = index
+				break
+			end
+		end
+		self.Index = foundIndex
+			or math.clamp(keepIndex, 1, #normalized)
+		local changed =
+			normalized[self.Index].Value ~= self.Value
+		self.Value = normalized[self.Index].Value
+		layoutPager()
+		if changed then seoulFlagChanged(self) end
+		return true
+	end
+	function self:SetWrap(wrap)
+		self.Wrap = wrap == true
+		layoutPager()
+	end
+	function self:SetStep(stepValue)
+		local numberValue = tonumber(stepValue)
+		if not numberValue or numberValue == 0 then
+			return false
+		end
+		self.Step = math.abs(numberValue)
+		if self.Values then
+			self.Step = math.max(1, math.floor(self.Step))
+		end
+		return true
+	end
+	function self:ConfigValue()
+		return self.Value
+	end
+	function self:ApplyConfig(value)
+		return self:Set(value, true)
+	end
+	function self:SetTitle(text)
+		self.Title, self.Label = text, text
+		layoutPager()
+	end
+	function self:SetLabel(text)
+		self.Title, self.Label = text, text
+		layoutPager()
+	end
+	function self:SetDesc(text)
+		self.Desc = text
+		layoutPager()
+	end
+	function self:SetIcon(value)
+		self.Icon = value
+		layoutPager()
+	end
+	function self:SetPosition(newX, newY)
+		x, y = newX, newY
+		root.Position = UDim2.fromOffset(x, y)
+	end
+	function self:SetWidth(newWidth)
+		width = math.max(160, newWidth or width)
+		self.Width = width
+		layoutPager()
+	end
+	function self:SetVisible(visible)
+		root.Visible = visible == true
+	end
+	function self:Lock()
+		self.Locked = true
+		layoutPager()
+	end
+	function self:Unlock()
+		self.Locked = false
+		layoutPager()
+	end
+	function self:Destroy()
+		if self._destroyed then return false end
+		self._destroyed = true
+		SeoulUnregisterFlag(self)
+		root:Destroy()
+		return true
+	end
+	self.PrevButton, self.NextButton = prevBtn, nextBtn
+	self.CenterLabel = centerLabel
+	layoutPager()
+	SeoulRegisterFlag(self)
+	return self
+end
+
 -- SeoulDropdown: one builder for every dropdown, WindUI-style
 -- API (Values/Value/Multi/AllowNone/Flag/Locked/Search/
 -- Callback/Refresh/Select/Set/SetPlaceholder/SetTitle/
@@ -3721,6 +5504,7 @@ function SeoulDropdown(config)
 		Locked = config.Locked == true,
 		SearchEnabled = config.Search ~= false,
 		Placeholder = config.Placeholder,
+		Visible = true,
 		IsOpen = false,
 	}
 	-- Normalize every Values shape to the internal option
@@ -3900,8 +5684,6 @@ function SeoulDropdown(config)
 		BackgroundTransparency = 1, BorderSizePixel = 0,
 		CanvasSize = UDim2.fromOffset(width - 12, 12),
 		ScrollingDirection = Enum.ScrollingDirection.Y,
-		ScrollBarThickness = 3, ScrollBarImageColor3 = C.accent,
-		ScrollBarImageTransparency = 0.2,
 		ClipsDescendants = true, ZIndex = 32,
 	})
 	corner(list, 9)
@@ -4260,7 +6042,9 @@ function SeoulDropdown(config)
 		SeoulSafeCallback(config.OnClose, self)
 	end
 	function self:Open()
-		if self.Locked then return end
+		if self.Locked or self.Visible == false then
+			return
+		end
 		for _, other in ipairs(SeoulDropdownRegistry) do
 			if other ~= self then other:Close() end
 		end
@@ -4305,6 +6089,20 @@ function SeoulDropdown(config)
 	end
 	function self:Toggle()
 		if self.IsOpen then self:Close() else self:Open() end
+	end
+	-- Hiding closes an open list first, so a hidden
+	-- Dropdown never leaves its container or the page
+	-- canvas extended behind the Group.
+	function self:SetVisible(visible)
+		self.Visible = visible == true
+		if not self.Visible then self:Close() end
+		if self.Label then
+			self.Label.Visible = self.Visible
+		end
+		if field then field.Visible = self.Visible end
+		if not self.Visible then
+			container.Visible = false
+		end
 	end
 	function self:Lock()
 		self.Locked = true
@@ -5144,19 +6942,21 @@ function SeoulCode(codeConfig)
 		AutoButtonColor = false,
 	})
 	corner(copyBtn, 10)
-	icon(copyBtn, "copy", 13, 8, 18, C.icon)
+	local copyIcon = icon(copyBtn, "copy", 13, 8, 18, C.icon)
 	seoulHover(copyBtn, function()
 		TweenService:Create(copyBtn, TweenInfo.new(0.15), {
 			BackgroundTransparency = 0,
 		}):Play()
+		seoulTweenIconColor(copyIcon, C.text)
 	end, function()
 		TweenService:Create(copyBtn, TweenInfo.new(0.15), {
 			BackgroundTransparency = 1,
 		}):Play()
+		seoulTweenIconColor(copyIcon, C.icon)
 	end)
 	-- Body: inset 14px on both sides and 10px at the
-	-- bottom, so neither scrollbar thumb touches the
-	-- panel stroke or its rounded corners. At the
+	-- bottom, clear of the panel stroke and its
+	-- rounded corners (no scrollbar is drawn). At the
 	-- Android scale floor (0.80) the 13px code text is
 	-- still about 10.4px and the copy target about
 	-- 35x27px, the same floor as the other Elements.
@@ -5170,9 +6970,6 @@ function SeoulCode(codeConfig)
 			SEOUL_CODE_LINE_H),
 		ScrollingDirection = Enum.ScrollingDirection.XY,
 		ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
-		ScrollBarThickness = 3,
-		ScrollBarImageColor3 = C.accent,
-		ScrollBarImageTransparency = 0.2,
 		ClipsDescendants = true,
 	})
 	local codeObj = mk("TextLabel", body, {
@@ -5825,7 +7622,9 @@ end
 
 -- Element factory: injects Elements (Toggle/Dropdown/
 -- Slider/Button/Input/Keybind/Paragraph/Colorpicker/
--- Tracker/Divider/Code) into a UI-structure container (Tab, Tab Section, or
+-- Segmented/CardGrid/Pager/Tracker/Divider/Code)
+-- into a
+-- UI-structure container (Tab, Tab Section, or
 -- Group). The container owns layout; the factory only
 -- builds the element and registers it for LockAll/Destroy/
 -- Flag cleanup along the container chain.
@@ -5899,6 +7698,30 @@ local function seoulInjectFactory(container)
 		if container._bindElement then
 			container:_bindElement(pos.Entry, element)
 		end
+		-- SetVisible is layout-aware for every Element:
+		-- a hidden Element takes no height in its Group
+		-- or page, the canvas re-fits, and hiding closes
+		-- an open Dropdown/Colorpicker. Values are kept,
+		-- so showing it again restores the same state.
+		element.Visible = element.Visible ~= false
+		local originalSetVisible = element.SetVisible
+		element.SetVisible = function(selfElement, visible)
+			local show = visible == true
+			if selfElement.Visible == show then
+				return show
+			end
+			selfElement.Visible = show
+			if not show and selfElement.Close then
+				pcall(function() selfElement:Close() end)
+			end
+			if originalSetVisible then
+				originalSetVisible(selfElement, show)
+			end
+			if container._relayoutAfterElement then
+				container:_relayoutAfterElement()
+			end
+			return show
+		end
 		return register(element)
 	end
 	function container:Toggle(config)
@@ -5942,6 +7765,18 @@ local function seoulInjectFactory(container)
 	function container:Colorpicker(config)
 		return build(config, 62, "Colorpicker",
 			SeoulColorpicker)
+	end
+	function container:Segmented(config)
+		return build(config, SeoulSegmentedHeight(config),
+			"Segmented", SeoulSegmented)
+	end
+	function container:CardGrid(config)
+		return build(config, SeoulCardGridHeight(config),
+			"CardGrid", SeoulCardGrid)
+	end
+	function container:Pager(config)
+		return build(config, SeoulPagerHeight(config),
+			"Pager", SeoulPager)
 	end
 end
 
@@ -6080,8 +7915,8 @@ function SeoulUI:CreateWindow(config)
 	local uiScale = mk("UIScale", main, { Scale = 1 })
 
 	local window: any = {
-		Title = tostring(config.Title or "Seoul UI"),
-		Folder = config.Folder or "SeoulUI",
+		Title = tostring(config.Title or "Seoul Hub"),
+		Folder = config.Folder or "SeoulHub",
 		ConfirmClose = config.ConfirmClose ~= false,
 		BlockGameInput = config.BlockGameInput ~= false,
 		ToggleKey = config.ToggleKey,
@@ -6280,8 +8115,9 @@ function SeoulUI:CreateWindow(config)
 	-- menu: semantic icon chip, bold Title + muted wrapped
 	-- Content, duration progress bar, red-hover close X,
 	-- slide/fade in and out, a tidy non-overlapping stack,
-	-- anti-spam merge with an xN badge, and a matching
-	-- entry in the bell Notifications log (unread). Hover
+	-- anti-spam merge (no count badge on the toast)
+	-- and a matching entry in the bell Notifications
+	-- log (unread). Hover
 	-- pauses the progress/dismiss timer. SeoulToggle
 	-- Validate failures also arrive here through
 	-- SeoulNotify with a plain string.
@@ -6307,8 +8143,8 @@ function SeoulUI:CreateWindow(config)
 	-- Log entries: { Title, Content, Icon, Kind, Text,
 	-- Time, Read, Count, Key }. Kind drives the semantic
 	-- color in toast + bell panel; consecutive duplicates
-	-- merge into one row/toast with an xN count instead
-	-- of stacking (anti-spam).
+	-- merge into one row/toast instead of stacking
+	-- (anti-spam); only the log row shows the xN count.
 	window._notifications = {}
 	local function notifyKind(text)
 		local lower = string.lower(text)
@@ -6438,14 +8274,12 @@ function SeoulUI:CreateWindow(config)
 		if window._destroyed then return false end
 		local cfg = normalizeNotify(input, kindOverride)
 		-- Anti-spam merge: an identical toast already on
-		-- screen absorbs the repeat (xN badge, timer and
-		-- progress restart) instead of stacking copies.
+		-- screen absorbs the repeat (timer and progress
+		-- restart, no badge) instead of stacking copies.
 		for _, entry in ipairs(activeToasts) do
 			if entry.Key == cfg.Key and not entry.Closed then
 				entry.Count += 1
 				entry.Duration = cfg.Duration
-				entry.CountLabel.Text = "×" .. entry.Count
-				entry.CountBadge.Visible = true
 				if entry.LogEntry then
 					entry.LogEntry.Count = entry.Count
 					entry.LogEntry.Time = os.time()
@@ -6492,19 +8326,47 @@ function SeoulUI:CreateWindow(config)
 		end
 		-- Android-safe width: never wider than the
 		-- viewport minus margins, never micro text.
+		-- One 14px padding scale on every side: chip
+		-- 14..52, text 64..(toastW-52), close circle
+		-- (toastW-42)..(toastW-14), progress bar inset
+		-- 14 left/right with 14 below it. Chip, Title
+		-- and close X share the same top line, so a
+		-- wrapping Title never pushes the chip down.
 		local viewportW = gui.AbsoluteSize.X
 		if viewportW <= 0 then viewportW = 380 end
-		local toastW = math.clamp(viewportW - 36, 220, 344)
-		local textW = toastW - 58 - 44
-		local titleLines = math.clamp(math.ceil(
-			#cfg.Title / math.max(12, textW / 7.5)), 1, 2)
-		local contentLines = cfg.Content and math.clamp(
-			math.ceil(#cfg.Content
-				/ math.max(14, textW / 6.5)), 1, 4) or 0
+		local toastW = math.min(328,
+			math.max(220, viewportW - 32))
+		local textW = toastW - 116
+		-- Measure the real wrapped height so the toast
+		-- auto-fits exactly: no clipped line, no dead
+		-- space from a character-count estimate.
+		local function wrappedLines(text, size, font,
+			lineH, maxLines)
+			local measured = TextService:GetTextSize(
+				text, size, font,
+				Vector2.new(textW, 10000)).Y
+			return math.clamp(math.ceil(
+				math.max(1, measured - 1) / lineH),
+				1, maxLines)
+		end
+		local titleLines = wrappedLines(cfg.Title,
+			14, FONTB, 19, 2)
+		local contentLines = cfg.Content
+			and wrappedLines(cfg.Content,
+				13, FONT, 17, 4) or 0
 		local titleH = titleLines * 19
 		local contentH = contentLines * 17
-		local toastH = math.max(72, 14 + titleH
-			+ (cfg.Content and 3 + contentH or 0) + 18)
+		-- Title to Content gap is always 6px.
+		local textH = titleH
+			+ (cfg.Content and 6 + contentH or 0)
+		-- Height: 14 top + text + 14 gap + 3 progress
+		-- + 14 bottom. The minimum is chip-driven
+		-- (14 + 38 chip + 14 + 3 + 14 = 83) so a
+		-- title-only toast keeps the same rhythm
+		-- instead of the progress bar crowding the chip.
+		local toastH = math.max(83, 14 + textH + 31)
+		local textY = 14
+		local chipY = 14
 		local toast = mk("CanvasGroup", gui, {
 			AnchorPoint = Vector2.new(1, 1),
 			Position = UDim2.new(1, 28, 1, -18),
@@ -6520,7 +8382,7 @@ function SeoulUI:CreateWindow(config)
 		gradient(toast, C.sheetTop, C.panel, 90)
 		local defaultIcon, semantic = notifyStyle(cfg.Kind)
 		stroke(toast, semantic, 1, 0.35)
-		local chip = frame(toast, 12, 14, 36, 36,
+		local chip = frame(toast, 14, chipY, 38, 38,
 			C.element, 11)
 		chip.ZIndex = 51
 		stroke(chip, semantic, 1, 0.25)
@@ -6530,21 +8392,21 @@ function SeoulUI:CreateWindow(config)
 			or (typeof(iconValue) == "string"
 				and string.sub(iconValue, 1, 13)
 					== "rbxassetid://") then
-			toastIcon = seoulLogo(chip, iconValue, 7, 7, 22)
+			toastIcon = seoulLogo(chip, iconValue, 8, 8, 22)
 		else
-			toastIcon = icon(chip, iconValue, 7, 7, 22,
+			toastIcon = icon(chip, iconValue, 8, 8, 22,
 				semantic)
 		end
 		toastIcon.ZIndex = 52
 		local titleLabel = label(toast, cfg.Title,
-			58, 12, textW, titleH, 14, FONTB, C.text)
+			64, textY, textW, titleH, 14, FONTB, C.text)
 		titleLabel.TextWrapped = true
 		titleLabel.TextTruncate = Enum.TextTruncate.AtEnd
 		titleLabel.TextYAlignment = Enum.TextYAlignment.Top
 		titleLabel.ZIndex = 51
 		if cfg.Content then
 			local contentLabel = label(toast, cfg.Content,
-				58, 12 + titleH + 3, textW, contentH,
+				64, textY + titleH + 6, textW, contentH,
 				13, FONT, C.muted)
 			contentLabel.TextWrapped = true
 			contentLabel.TextTruncate =
@@ -6553,16 +8415,8 @@ function SeoulUI:CreateWindow(config)
 				Enum.TextYAlignment.Top
 			contentLabel.ZIndex = 51
 		end
-		local countBadge = frame(toast, 40, 6, 40, 18,
-			C.accent, 9)
-		countBadge.ZIndex = 52
-		countBadge.Visible = logEntry.Count > 1
-		local countLabel = label(countBadge,
-			"×" .. logEntry.Count, 0, 0, 40, 18,
-			13, FONTB, C.text, Enum.TextXAlignment.Center)
-		countLabel.ZIndex = 53
 		local progressTrack = frame(toast, 14,
-			toastH - 11, toastW - 28, 3, C.deep, 2)
+			toastH - 17, toastW - 28, 3, C.deep, 2)
 		progressTrack.BackgroundTransparency = 0.25
 		progressTrack.ZIndex = 51
 		progressTrack.ClipsDescendants = true
@@ -6578,7 +8432,6 @@ function SeoulUI:CreateWindow(config)
 			Deadline = nil, ProgressTween = nil,
 			Hovered = false, Closed = false,
 			ProgressFill = progressFill,
-			CountBadge = countBadge, CountLabel = countLabel,
 			LogEntry = logEntry,
 		}
 		entry.Handle = {
@@ -6586,7 +8439,10 @@ function SeoulUI:CreateWindow(config)
 		}
 		local closeBtn = mk("TextButton", toast, {
 			Text = "",
-			Position = UDim2.fromOffset(toastW - 42, 6),
+			-- Circle right edge lands on the 14px
+			-- padding; its center lines up with the
+			-- Title first line (14 + 19 / 2).
+			Position = UDim2.fromOffset(toastW - 45, 6),
 			Size = UDim2.fromOffset(34, 34),
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
@@ -6644,11 +8500,11 @@ function SeoulUI:CreateWindow(config)
 	-- name, "rbxassetid://..." or a numeric id; Duration
 	-- clamps to 1..15 seconds. A plain string still works
 	-- for internal callers.
-	function window:Notify(config)
+	function window:Notify(notifyConfig)
 		if self ~= window then
-			return notify(self, config)
+			return notify(self, notifyConfig)
 		end
-		return notify(config)
+		return notify(notifyConfig)
 	end
 	window._cleanupNotifications = function()
 		for i = #activeToasts, 1, -1 do
@@ -6758,9 +8614,6 @@ function SeoulUI:CreateWindow(config)
 		CanvasSize = UDim2.fromOffset(SIDE_W - 6, 0),
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
-		ScrollBarThickness = 3,
-		ScrollBarImageColor3 = C.accent,
-		ScrollBarImageTransparency = 0.2,
 		ClipsDescendants = true,
 	})
 	-- Sidebar rows in creation order (TabGroup labels and
@@ -6956,9 +8809,10 @@ function SeoulUI:CreateWindow(config)
 		end
 		for _, tab in ipairs(searchTabs) do
 			for _, element in ipairs(tab._elements or {}) do
-				if element.Type
+				if element.Type and element.Visible ~= false
 					and (matches(element.Title)
 						or matches(element.Desc)
+						or matches(element.SearchText)
 						or matches(element.Type)) then
 					local container = element._container
 					local anchor = element.Root
@@ -7098,7 +8952,7 @@ function SeoulUI:CreateWindow(config)
 		local function setLauncherHover(on)
 			TweenService:Create(launcherHover,
 				TweenInfo.new(0.15), {
-					BackgroundTransparency = on and 0.94 or 1,
+					BackgroundTransparency = on and 0.92 or 1,
 				}):Play()
 			TweenService:Create(launcherStroke,
 				TweenInfo.new(0.15), {
@@ -7109,6 +8963,25 @@ function SeoulUI:CreateWindow(config)
 			setLauncherHover(true)
 		end, function()
 			setLauncherHover(false)
+		end)
+		launcher.InputBegan:Connect(function(input)
+			if input.UserInputType
+				== Enum.UserInputType.MouseButton1
+				or input.UserInputType
+					== Enum.UserInputType.Touch then
+				TweenService:Create(launcherHover,
+					TweenInfo.new(0.12), {
+						BackgroundTransparency = 0.86,
+					}):Play()
+			end
+		end)
+		launcher.InputEnded:Connect(function(input)
+			if input.UserInputType
+				== Enum.UserInputType.MouseButton1
+				or input.UserInputType
+					== Enum.UserInputType.Touch then
+				setLauncherHover(false)
+			end
 		end)
 
 		-- Geometry (188x76): width matches the Roblox
@@ -7442,10 +9315,12 @@ function SeoulUI:CreateWindow(config)
 				TweenService:Create(hoverCircle,
 					TweenInfo.new(0.15),
 					{ BackgroundTransparency = 0 }):Play()
+				seoulTweenIconColor(iconObj, C.text)
 			end, function()
 				TweenService:Create(hoverCircle,
 					TweenInfo.new(0.15),
 					{ BackgroundTransparency = 1 }):Play()
+				seoulTweenIconColor(iconObj, C.icon)
 			end)
 		end
 		b.MouseButton1Click:Connect(fn)
@@ -7547,9 +9422,6 @@ function SeoulUI:CreateWindow(config)
 		CanvasSize = UDim2.fromOffset(BELL_W - 20, 56),
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
-		ScrollBarThickness = 3,
-		ScrollBarImageColor3 = C.accent,
-		ScrollBarImageTransparency = 0.2,
 		ClipsDescendants = true, ZIndex = 61,
 	})
 	local bellButton
@@ -7616,10 +9488,10 @@ function SeoulUI:CreateWindow(config)
 				local entryTitle = entry.Title or entry.Text
 				local entryContent = entry.Content
 				local titleLines = math.clamp(math.ceil(
-					#entryTitle / 30), 1, 2)
+					#entryTitle / 29), 1, 2)
 				local contentLines = entryContent
 					and math.clamp(math.ceil(
-						#entryContent / 34), 1, 3) or 0
+						#entryContent / 33), 1, 3) or 0
 				local rowH = math.max(56, 34
 					+ titleLines * 17
 					+ contentLines * 16)
@@ -7643,7 +9515,7 @@ function SeoulUI:CreateWindow(config)
 					TweenService:Create(row,
 						TweenInfo.new(0.15), {
 							BackgroundColor3 =
-								C.notifTitle,
+								C.textSoft,
 						}):Play()
 				end, function()
 					TweenService:Create(row,
@@ -7672,7 +9544,10 @@ function SeoulUI:CreateWindow(config)
 						6, 6, 20, Color3.fromHex(style[2]))
 				end
 				chipIcon.ZIndex = 64
-				local textW = BELL_W - 36 - 56 - 44
+				-- Text ends 8px before the delete button;
+				-- the unread dot gets its own slot in
+				-- the meta row below, never over text.
+				local textW = BELL_W - 36 - 56 - 48
 				local msg = label(row, entryTitle, 56, 8,
 					textW, titleLines * 17, 13, FONTB,
 					entry.Read and C.muted or C.text)
@@ -7700,8 +9575,9 @@ function SeoulUI:CreateWindow(config)
 						.. (entry.Count > 1
 							and ("  ·  ×" .. entry.Count)
 							or ""),
-					56, rowH - 20, textW, 16, 13,
-					FONT, C.dim)
+					56, rowH - 20,
+					entry.Read and textW or textW - 16,
+					16, 13, FONT, C.dim)
 				meta.ZIndex = 63
 				if not entry.Read then
 					local dot = frame(row,
@@ -8237,8 +10113,14 @@ function SeoulUI:CreateWindow(config)
 			local colW = two
 				and math.floor((CW - 14) / 2) or CW
 			local cursors = { topY, topY }
+			local visibleItems = 0
+			local lastVisible = nil
 			for _, item in ipairs(layout.Items) do
-				if item.FullWidth then
+				if item.Element
+					and item.Element.Visible == false then
+					-- Hidden direct Element: no height,
+					-- no gap, canvas stays fitted.
+				elseif item.FullWidth then
 					-- A Tracker/Code spans the whole
 					-- page above/below the columns;
 					-- both column cursors resume under it.
@@ -8249,6 +10131,8 @@ function SeoulUI:CreateWindow(config)
 					local nextY = fullY + item:Height()
 						+ (item.Gap or 14)
 					cursors[1], cursors[2] = nextY, nextY
+					visibleItems += 1
+					lastVisible = item
 				else
 					local col = 1
 					if two then
@@ -8265,16 +10149,18 @@ function SeoulUI:CreateWindow(config)
 					item:SetBox(x, y, colW)
 					cursors[col] = y + item:Height()
 						+ (item.Gap or 14)
+					visibleItems += 1
+					lastVisible = item
 				end
 			end
-			if #layout.Items == 0 then
+			if visibleItems == 0 then
 				layout.Bottom = topY
 			else
 				layout.Bottom = math.max(cursors[1],
 					cursors[2]) - 14
 				-- A trailing direct Element only owes an
 				-- 8px gap, not the Group gap.
-				local last = layout.Items[#layout.Items]
+				local last = lastVisible
 				if last.Gap and last.Gap < 14 then
 					layout.Bottom += 14 - last.Gap
 				end
@@ -8300,10 +10186,12 @@ function SeoulUI:CreateWindow(config)
 		local item = {
 			HeightValue = height, Kind = kind,
 			Gap = (kind == "Tracker" or kind == "Code"
-				or kind == "Paragraph")
+				or kind == "Paragraph"
+				or kind == "CardGrid" or kind == "Pager")
 				and 14 or 8,
 			FullWidth = kind == "Tracker" or kind == "Code"
 				or kind == "Paragraph"
+				or kind == "CardGrid" or kind == "Pager"
 				or kind == "Divider",
 			Element = nil, _x = CX, _y = 0, _w = CW,
 		}
@@ -8517,6 +10405,92 @@ function SeoulUI:CreateWindow(config)
 	-- inside (Information, Dropdown, Toggle, ...) are
 	-- Elements, a separate category; the Group structure
 	-- does not depend on any of them.
+	--
+	-- Boxed Elements (Paragraph / Tracker / Code /
+	-- Segmented / CardGrid / Pager) share one spacing
+	-- scale inside a Group:
+	-- 18px side inset and a 12px visible gap below the
+	-- header divider, between Elements, and above the
+	-- Group bottom edge. Row/field Elements (Toggle,
+	-- Dropdown, Slider, Button, Input, Keybind,
+	-- Colorpicker, Divider) keep their own internal
+	-- rhythm; only the gap next to a boxed Element is
+	-- topped up so the visible distance to the box is
+	-- the same 12px. Segmented already carries an 8px
+	-- trailing gap under its panel, so it only needs
+	-- 4px more; a Slider already ends 14px clear, so
+	-- nothing is added after it.
+	local GROUP_FIRST_Y = 42 -- header 36 + divider 1 + 5
+	local GROUP_BOX_GAP = 12
+	local GROUP_BOTTOM_PAD = 14
+	local function groupIsBoxed(kind)
+		return kind == "Paragraph" or kind == "Tracker"
+			or kind == "Code" or kind == "Segmented"
+			or kind == "CardGrid" or kind == "Pager"
+	end
+	local function groupInsetKind(kind)
+		return kind == "Dropdown" or kind == "Divider"
+			or groupIsBoxed(kind)
+	end
+	-- Visible content offset from the Element's own top
+	-- edge (label/row Elements only; boxed start at 0).
+	local function groupContentTop(kind)
+		if kind == "Toggle" or kind == "Keybind"
+			or kind == "Slider" then
+			return 7
+		elseif kind == "Button" then
+			return 6
+		elseif kind == "Divider" then
+			return 11
+		end
+		return 0 -- Dropdown / Input / Colorpicker label
+	end
+	-- Visible trailing space inside the Element height.
+	local function groupContentBottom(entry)
+		if entry.ContentBottom then
+			return entry.ContentBottom
+		end
+		local kind = entry.Kind
+		if kind == "Segmented" then
+			return 8 -- panel ends 8 above the height
+		elseif kind == "Slider" then
+			return 14
+		elseif kind == "Toggle" or kind == "Keybind"
+			or kind == "Divider" then
+			return 10
+		elseif kind == "Button" then
+			return 6
+		elseif groupIsBoxed(kind) then
+			return 0 -- box fills the whole height
+		end
+		return 8 -- Dropdown / Input / Colorpicker field
+	end
+	-- Extra space to insert before an Element so a boxed
+	-- neighbour sits exactly GROUP_BOX_GAP away. With no
+	-- previous Element this is the header-divider gap:
+	-- boxed starts at 37 + 12, row/field at GROUP_FIRST_Y.
+	local function groupGapBefore(prevEntry, kind)
+		if not prevEntry then
+			return groupIsBoxed(kind)
+				and (37 + GROUP_BOX_GAP - GROUP_FIRST_Y)
+				or 0
+		end
+		if not groupIsBoxed(prevEntry.Kind)
+			and not groupIsBoxed(kind) then
+			return 0
+		end
+		local already = groupContentBottom(prevEntry)
+			+ (groupIsBoxed(kind) and 0
+				or groupContentTop(kind))
+		return math.max(0, GROUP_BOX_GAP - already)
+	end
+	local function groupBottomPad(lastEntry)
+		if lastEntry and groupIsBoxed(lastEntry.Kind) then
+			return GROUP_BOX_GAP
+				- groupContentBottom(lastEntry)
+		end
+		return GROUP_BOTTOM_PAD
+	end
 	local function buildGroup(tab, section, layout,
 		groupConfig, refreshEmpty)
 		groupConfig = groupConfig or {}
@@ -8563,23 +10537,28 @@ function SeoulUI:CreateWindow(config)
 		group._groupTitleLabel = groupTitleLabel
 
 		local function relayoutElements()
-			local y, lastKind = 42, nil
+			local y, lastKind, lastEntry =
+				GROUP_FIRST_Y, nil, nil
 			for _, entry in ipairs(group._entries) do
-				local showDivider = entry.Kind == "Toggle"
+				-- Hidden Elements (SetVisible(false))
+				-- take no height and do not count for
+				-- the toggle divider sequence, so the
+				-- Group shrinks with no dead space.
+				local entryVisible = not entry.Element
+					or entry.Element.Visible ~= false
+				local showDivider = entryVisible
+					and entry.Kind == "Toggle"
 					and lastKind == "Toggle"
 				entry.Divider = showDivider
-				lastKind = entry.Kind
+				if entryVisible then
+					y += groupGapBefore(lastEntry,
+						entry.Kind)
+					lastKind = entry.Kind
+				end
 				if entry.Element then
-					local inset = (entry.Kind == "Dropdown"
-						or entry.Kind == "Tracker"
-						or entry.Kind == "Code"
-						or entry.Kind == "Divider"
-						or entry.Kind == "Paragraph") and 18 or 0
-					local w = (entry.Kind == "Dropdown"
-						or entry.Kind == "Tracker"
-						or entry.Kind == "Code"
-						or entry.Kind == "Divider"
-						or entry.Kind == "Paragraph")
+					local inset = groupInsetKind(entry.Kind)
+						and 18 or 0
+					local w = groupInsetKind(entry.Kind)
 						and group.Width - 36 or group.Width
 					if entry.Element.SetWidth then
 						entry.Element:SetWidth(w)
@@ -8601,9 +10580,13 @@ function SeoulUI:CreateWindow(config)
 						end
 					end
 				end
-				y += entry.Height
+				if entryVisible then
+					y += entry.Height
+					lastEntry = entry
+				end
 			end
-			group._height = math.max(56, y + 14)
+			group._height = math.max(56,
+				y + groupBottomPad(lastEntry))
 			box.Size = UDim2.fromOffset(group.Width,
 				group._height)
 		end
@@ -8634,27 +10617,32 @@ function SeoulUI:CreateWindow(config)
 			local entry = {
 				Height = height, Kind = kind,
 				Element = nil, Divider = false,
+				-- NoLabel Dropdown: 38 high, field ends
+				-- 4 above the height instead of 8.
+				ContentBottom = kind == "Dropdown"
+					and elementConfig
+					and elementConfig.NoLabel and 4 or nil,
 			}
-			local y, lastKind = 42, nil
+			local y, lastKind, lastEntry =
+				GROUP_FIRST_Y, nil, nil
 			for _, other in ipairs(group._entries) do
-				lastKind = other.Kind
-				y += other.Height
+				if not other.Element
+					or other.Element.Visible ~= false then
+					y += groupGapBefore(lastEntry,
+						other.Kind)
+					lastKind = other.Kind
+					y += other.Height
+					lastEntry = other
+				end
 			end
+			y += groupGapBefore(lastEntry, kind)
 			entry.Divider = kind == "Toggle"
 				and lastKind == "Toggle"
 			table.insert(group._entries, entry)
-			local inset = (kind == "Dropdown"
-				or kind == "Tracker"
-				or kind == "Code"
-				or kind == "Divider"
-				or kind == "Paragraph") and 18 or 0
+			local inset = groupInsetKind(kind) and 18 or 0
 			return {
 				Parent = box, X = inset, Y = y,
-				Width = (kind == "Dropdown"
-					or kind == "Tracker"
-					or kind == "Code"
-					or kind == "Divider"
-					or kind == "Paragraph")
+				Width = groupInsetKind(kind)
 					and group.Width - 36 or group.Width,
 				Divider = entry.Divider, Entry = entry,
 			}
@@ -8805,9 +10793,6 @@ function SeoulUI:CreateWindow(config)
 				H - CONTENT_TOP - 10),
 			ScrollingDirection = Enum.ScrollingDirection.Y,
 			ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
-			ScrollBarThickness = 3,
-			ScrollBarImageColor3 = C.accent,
-			ScrollBarImageTransparency = 0.2,
 			ClipsDescendants = true,
 			Visible = false,
 		})
@@ -9120,9 +11105,7 @@ function SeoulUI:CreateWindow(config)
 					-- Manual scrolling only: native
 					-- scrolling/elasticity fighting the
 					-- drag handler was the jitter. The
-					-- thumb below replaces the native
-					-- scrollbar (hidden when scrolling
-					-- is disabled).
+					-- custom thumb below auto-hides.
 					ElasticBehavior =
 						Enum.ElasticBehavior.Never,
 					ScrollingEnabled = false,
@@ -9135,6 +11118,12 @@ function SeoulUI:CreateWindow(config)
 					sectionBarY + 44, 36, 3, C.accent, 2)
 				sectionThumb.BackgroundTransparency = 0.2
 				sectionThumb.Visible = false
+				-- Custom thumb auto-hides with the
+				-- bar: shown while the bar actually
+				-- scrolls, faded ~2s after it stops.
+				-- Hover alone never shows it.
+				seoulAttachScrollbarThumb(sectionBar,
+					sectionThumb)
 				window._trackConnection(
 					game:GetService("RunService")
 						.RenderStepped:Connect(
@@ -9552,6 +11541,13 @@ function SeoulUI:CreateWindow(config)
 						TweenInfo.new(0.15),
 						{ BackgroundColor3 =
 							C.hover }):Play()
+					TweenService:Create(sectionLabel,
+						TweenInfo.new(0.15),
+						{ TextColor3 = C.textSoft }):Play()
+					if not iconIsAsset(section.Icon) then
+						seoulTweenIconColor(section._icon,
+							C.textSoft)
+					end
 				end
 			end, function()
 				hideTooltip()
@@ -9561,6 +11557,7 @@ function SeoulUI:CreateWindow(config)
 						TweenInfo.new(0.15),
 						{ BackgroundColor3 =
 							C.element }):Play()
+					refreshSection(section)
 				end
 			end)
 			table.insert(tab.Sections, section)
@@ -9636,7 +11633,17 @@ function SeoulUI:CreateWindow(config)
 				if not tab.Locked
 					and window.CurrentTab ~= tab then
 					TweenService:Create(b, TweenInfo.new(0.15),
-						{ BackgroundTransparency = 0.55 }):Play()
+						{ BackgroundTransparency = 0.45 }):Play()
+					TweenService:Create(navStroke,
+						TweenInfo.new(0.15),
+						{ Transparency = 0.35 }):Play()
+					TweenService:Create(navLabel,
+						TweenInfo.new(0.15),
+						{ TextColor3 = C.textSoft }):Play()
+					if not iconIsAsset(tab.Icon) then
+						seoulTweenIconColor(tab._navIcon,
+							C.textSoft)
+					end
 				end
 			end, function()
 				tab._navHovered = false
@@ -9644,6 +11651,10 @@ function SeoulUI:CreateWindow(config)
 				if window.CurrentTab ~= tab then
 					TweenService:Create(b, TweenInfo.new(0.15),
 						{ BackgroundTransparency = 1 }):Play()
+					TweenService:Create(navStroke,
+						TweenInfo.new(0.15),
+						{ Transparency = 1 }):Play()
+					tab:_refreshNav(false)
 				end
 			end)
 			b.MouseButton1Click:Connect(function()
@@ -9669,7 +11680,7 @@ function SeoulUI:CreateWindow(config)
 			if not b then return end
 			b.BackgroundTransparency = on and 0
 				or ((tab._navHovered and not tab.Locked)
-					and 0.55 or 1)
+					and 0.45 or 1)
 			indicator.Visible = on
 			navStroke.Transparency = on and 0.45 or 1
 			navLabel.TextColor3 = tab.Locked and C.dim
@@ -10317,7 +12328,7 @@ function SeoulUI:CreateWindow(config)
 
 		local variantStyle = {
 			Primary = function()
-				return C.accent, C.accentBright,
+				return C.accent, C.tagTop,
 					C.accentBright, C.text
 			end,
 			Secondary = function()
@@ -10424,7 +12435,6 @@ function SeoulUI:CreateWindow(config)
 							BorderSizePixel = 0,
 							CanvasSize = UDim2.fromOffset(
 								innerW - 8, contentH),
-							ScrollBarThickness = 3,
 							ZIndex = 72,
 						})
 					contentParent = scroll
@@ -10477,6 +12487,8 @@ function SeoulUI:CreateWindow(config)
 					btnStroke.Color = edge
 					btnStroke.Transparency = 0
 				end
+				btn:SetAttribute("SeoulHoverStrokeColor",
+					seoulHex(edge))
 				if closeLike then
 					seoulCloseTextButtonHover(btn)
 				end
@@ -10829,9 +12841,6 @@ function SeoulUI:CreateWindow(config)
 			PANEL_H - 66),
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
-		ScrollBarThickness = 3,
-		ScrollBarImageColor3 = C.accent,
-		ScrollBarImageTransparency = 0.2,
 		ClipsDescendants = true, ZIndex = 21,
 	})
 	local BOX_W = PANEL_W - 36
@@ -12140,8 +14149,5 @@ function SeoulUI:CreateWindow(config)
 
 	return window
 end
-
-
--- ============================================================
 
 return SeoulUI

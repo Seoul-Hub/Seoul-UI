@@ -26,7 +26,10 @@ local Tracker = Section:Tracker({
 ```
 
 Use static `Columns` instead of `Data` for fixed values. Maximum 3 columns.
-Tracker is display-only: no Callback and no Flag.
+Tracker is display-only: no Callback and no Flag. Placement: on a Tab it
+renders above the Section buttons and stays visible across Sections; on a
+Section it renders below the buttons, only on that page. Home is fixed and
+cannot host a Tracker.
 
 The panel uses the SeoulHub Status metrics: plain `RightIcon` + `RightText`
 in the header, 11px column headings, 12px labels, 13px values, rows every
