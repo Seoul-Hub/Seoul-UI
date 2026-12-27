@@ -1,7 +1,7 @@
 # Divider
 
 ```lua
-Window.Home:Divider({ Title = "Live Session" })
+Section:Divider({ Title = "Live Session" })
 ```
 
 A page section divider: a 1px line, a centered 12px muted title, then the

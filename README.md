@@ -97,9 +97,7 @@ Window -> Tab -> Tab Section -> Group -> Element
 
 Elements can also be placed directly on a Tab or Tab Section. A Tracker on a
 Tab renders above the Section buttons and stays visible across Sections; on
-a Section it renders below the buttons, only on that page. Elements placed
-on `Window.Home` flow below the built-in Home blocks, so a hub can add its
-own Live Session divider and Tracker to Home.
+a Section it renders below the buttons, only on that page. The built-in Home page is fixed content only and does not accept Elements.
 
 ## Documentation
 

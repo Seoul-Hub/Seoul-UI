@@ -34,12 +34,12 @@ in the header, 11px column headings, 12px labels, 13px values, rows every
 
 ## Headingless columns
 
-Give every column an empty `Title` for the SeoulHub Home Tracker shape:
+Give every column an empty `Title` for the headingless Tracker shape:
 no column headings, rows every 21px, and a 6-row panel 176px tall.
 
 ```lua
-Window.Home:Divider({ Title = "Live Session" })
-local HomeTracker = Window.Home:Tracker({
+Section:Divider({ Title = "Live Session" })
+local HeadinglessTracker = Section:Tracker({
     Title = "Tracker",
     Icon = "moon",
     RightText = "Lobby",

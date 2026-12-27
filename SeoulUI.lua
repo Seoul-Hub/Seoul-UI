@@ -4345,7 +4345,7 @@ end
 -- 20px from y60, label 12 muted, value 13 bold, and a
 -- 6-row panel 186px tall. A column with an empty Title
 -- has no heading; when every column is headingless the
--- SeoulHub Home Tracker metrics apply instead (rows
+-- SeoulHub headingless Tracker metrics apply instead (rows
 -- every 21px from y44, 6 rows = 176px). LabelWidth sets
 -- the label column width (92 headed, 104 headingless).
 -- It is display-only: no hover, no click, no Callback,
@@ -4420,7 +4420,7 @@ local function seoulTrackerStacked(width, count)
 	return count > 1 and width < 36 + count * 190
 end
 -- Headingless only when every column Title is empty:
--- that is the SeoulHub Home Tracker shape.
+-- that is the SeoulHub headingless Tracker shape.
 local function seoulTrackerHeadingless(columns)
 	if #columns == 0 then return false end
 	for _, column in ipairs(columns) do
@@ -4451,7 +4451,7 @@ local function seoulTrackerHeightFor(columns, width)
 	end
 	-- Headed: 66 + rows*20 (6 rows = 186, SeoulHub
 	-- Status). Headingless: 50 + rows*21 (6 = 176,
-	-- SeoulHub Home Tracker).
+	-- SeoulHub headingless Tracker).
 	return headingless and (50 + maxRows * 21)
 		or (66 + maxRows * 20)
 end
@@ -4935,7 +4935,7 @@ end
 -- Display-only: no hover, no Callback, no Flag. This
 -- is a page-level grouping divider, not the row
 -- divider between consecutive Toggle rows.
---   Window.Home:Divider({ Title = "Live Session" })
+--   Section:Divider({ Title = "Live Session" })
 function SeoulDividerHeight()
 	return 22
 end
@@ -5866,6 +5866,7 @@ local function seoulInjectFactory(container)
 	local function build(config, height, kind, builder)
 		config = config or {}
 		local pos = container:_nextElement(config, height, kind)
+		if not pos then return nil end
 		config.Parent = pos.Parent
 		config.Position = UDim2.fromOffset(pos.X, pos.Y)
 		config.Width = pos.Width
@@ -6091,10 +6092,6 @@ function SeoulUI:CreateWindow(config)
 		TabGroups = {},
 		CurrentTab = nil,
 		HomeTab = nil,
-		-- Public Home container (Window.Home:Tracker
-		-- etc.), filled in when Home is built; nil
-		-- when Home = false.
-		Home = nil,
 		-- Filled in with the Tab structure below;
 		-- declared here so the logo/Search handlers
 		-- above can reference it.
@@ -8901,15 +8898,10 @@ function SeoulUI:CreateWindow(config)
 			scroll.CanvasSize = UDim2.fromOffset(
 				W - SIDE_W - 20, needed)
 		end
-		-- Home custom content (Window.Home:Divider /
-		-- Tracker / ...) flows below the mandatory Home
-		-- blocks, which end at y426: first custom item
-		-- at y434, the same 8px gap SeoulHub keeps
-		-- between Join the community, the Live Session
-		-- divider, and its Tracker. Normal Tabs start
-		-- direct content at y14.
-		tab._layout = makePageLayout(scroll,
-			tab._isHome and 434 or 14,
+		-- Direct Tab content starts at y14. The Home
+		-- page is fixed built-in content only and never
+		-- receives Elements, so its layout stays empty.
+		tab._layout = makePageLayout(scroll, 14,
 			function() return tab.Layout end,
 			function() layoutTabChrome() end)
 		function tab:SetLayout(layoutName)
@@ -8921,10 +8913,20 @@ function SeoulUI:CreateWindow(config)
 		-- Groups/Elements on a Section render below
 		-- the buttons on that Section page only.
 		function tab:Group(groupConfig)
+			if tab._isHome then
+				warn("[Seoul UI] Home is fixed built-in "
+					.. "content; Elements cannot be added")
+				return nil
+			end
 			return buildGroup(tab, nil, tab._layout,
 				groupConfig, refreshEmpty)
 		end
 		function tab:_nextElement(elementConfig, height, kind)
+			if tab._isHome then
+				warn("[Seoul UI] Home is fixed built-in "
+					.. "content; Elements cannot be added")
+				return nil
+			end
 			return directNextElement(tab, tab._layout,
 				height, kind)
 		end
@@ -9796,20 +9798,16 @@ function SeoulUI:CreateWindow(config)
 	-- it is not a sidebar Tab and takes no nav space.
 	-- Mandatory blocks, in order: HomeProfile, Session
 	-- Stats, Game Information, Executor, Join the community.
-	-- The page is exposed as Window.Home: Elements placed
-	-- on it (Divider, Tracker, Group, ...) flow below the
-	-- mandatory blocks, so a hub can add its own Live
-	-- Session divider + Tracker exactly like SeoulHub
-	-- without rebuilding Home. With Home = false none of
-	-- this is built, Window.Home stays nil, and the logo
-	-- is inert; the first Tab created is shown instead.
+	-- Home is fixed built-in content only: script makers
+	-- cannot add Elements to it. With Home = false none
+	-- of this is built and the logo is inert; the first
+	-- Tab created is shown instead.
 	local homeRefs = {}
 	if config.Home ~= false then
 		local home = window:Tab({ Title = "Home",
 			Icon = "layout-grid", EmptyState = false,
 			_HomePage = true })
 		window.HomeTab = home
-		window.Home = home
 		if window._refreshLogoHomeState then
 			window._refreshLogoHomeState()
 		end
