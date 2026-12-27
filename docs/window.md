@@ -65,4 +65,4 @@ Tab, Tab Section, or Group instead. `Home = false` omits Home entirely.
 
 ---
 
-[← Documentation index](README.md) · [Repository](../README.md)
+[← Documentation index](https://seoul-hub.github.io/Seoul-UI/docs/introduction) · [Repository](https://github.com/Seoul-Hub/Seoul-UI)

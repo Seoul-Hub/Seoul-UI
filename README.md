@@ -20,7 +20,8 @@ Notifications, and a full set of Elements.
   Search, built-in Settings, Notifications log, launcher, resize, and
   `BlockGameInput`
 - 14 Elements: Dropdown, Toggle, Tracker, Code, Slider, Button, Input,
-  Keybind, Paragraph, Colorpicker, Divider, Segmented, CardGrid, and Pager
+  Keybind, Information, Paragraph, Colorpicker, Divider, Segmented,
+  CardGrid, and Pager
 - Popup, reusable Dialog, and modern Notification toasts with `Kind`
 - Built-in Config system with named snapshots, Auto Save, and Auto Load,
   driven by per-element `Flag`s
@@ -134,7 +135,8 @@ programmatic `Set()` or config Load.
 
 Every Element below is available on Tab, Tab Section, and Group containers.
 Value Elements accept `Flag = "UniqueName"` for the Config system; display
-Elements (Tracker, Code, Paragraph, Divider, CardGrid) and Button are never
+Elements (Tracker, Code, Information, Paragraph, Divider, CardGrid) and
+Button are never
 saved. Full props and methods are in the linked docs page for each Element.
 
 ### Dropdown
@@ -317,11 +319,27 @@ Group:Keybind({
 
 [Keybind docs](docs/elements/keybind.md)
 
+### Information
+
+Plain information block: bold `Title` and wrapped muted `Desc`, no box of
+its own. Text sizes default to Title 14 / Desc 13; pass exact metrics
+(`TitleTextSize = 12, DescTextSize = 11, TitleHeight = 18,
+DescLineHeight = 15`) to match a reference layout.
+
+```lua
+Group:Information({
+    Title = "Farm Information",
+    Desc = "Pick a map and grass first.",
+})
+```
+
+[Information docs](docs/elements/information.md)
+
 ### Paragraph
 
 An information box with optional image, thumbnail, and up to 3 Buttons.
-There is no separate Information element and no `Style` option: an
-information block is a plain Paragraph with `Title`, `Desc`, and `Icon`.
+There is no `Style` option; for a plain information block use Information
+above.
 
 ```lua
 Group:Paragraph({
@@ -450,7 +468,7 @@ Group:Pager({
 ## Custom example: Party with CardGrid + Pager
 
 Party is **not** a library Element. It is a custom feature you build yourself
-from generic Elements — here a Paragraph for information, a CardGrid for the
+from generic Elements — here Information, a CardGrid for the
 six team slots, and a Pager for switching teams. Your own code owns the data:
 refresh the grid with `SetItems`/`SetSlot` when the team changes, and react
 to slot clicks and page changes in the Callbacks.
@@ -459,21 +477,36 @@ to slot clicks and page changes in the Callbacks.
 local PartyGroup = EleonsSection:Group({
     Title = "Party",
     Icon = "users",
-    Column = 1,
+    HeaderAction = {
+        Title = "Open Eleon Storage",
+        Icon = "archive", IconSize = 24,
+        Width = 180, Height = 36, Y = 12,
+        Callback = function()
+            print("Open storage")
+        end,
+    },
 })
 
-PartyGroup:Paragraph({
+PartyGroup:Information({
     Title = "Party Information",
-    Desc = "Your active team. Party members cannot be released.",
-    Icon = "info",
+    Desc = "Your active team. Party Eleons cannot be released.",
+    TitleTextSize = 12, DescTextSize = 11,
+    TitleHeight = 18, DescLineHeight = 15,
 })
 
 local PartyGrid = PartyGroup:CardGrid({
     Title = "Party",
-    Desc = "Active team slots",
     Columns = 3,
     Slots = 6,
     EmptyText = "Empty slot",
+    CardHeight = 80, Gap = 8, ImageSize = 64,
+    Padding = 8, TextGap = 8,
+    TitleY = 8, DescY = 28, MetaY = 46,
+    TitleTextSize = 13, DescTextSize = 11,
+    MetaTextSize = 11, EmptyTextSize = 12,
+    EmptyX = 16, EmptyY = 30,
+    Background = "Tab", HoverBackground = "SheetTop",
+    MetaColor = "Dim",
     Items = {
         {
             Title = "Scovello Lv.21",
@@ -498,6 +531,7 @@ local PartyGrid = PartyGroup:CardGrid({
 
 PartyGroup:Pager({
     Title = "Team",
+    Compact = true, LabelWidth = 90,
     Value = 1,
     Min = 1,
     Max = 6,
@@ -707,6 +741,7 @@ Start with the [documentation index](docs/README.md).
 - [Button](docs/elements/button.md)
 - [Input](docs/elements/input.md)
 - [Keybind](docs/elements/keybind.md)
+- [Information](docs/elements/information.md)
 - [Paragraph](docs/elements/paragraph.md)
 - [Colorpicker](docs/elements/colorpicker.md)
 - [Divider](docs/elements/divider.md)

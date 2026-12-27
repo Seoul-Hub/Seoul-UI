@@ -39,4 +39,4 @@ executor coverage is not fully tested yet in v0.1.0 beta.
 
 ---
 
-[← Documentation index](README.md) · [Repository](../README.md)
+[← Documentation index](https://seoul-hub.github.io/Seoul-UI/docs/introduction) · [Repository](https://github.com/Seoul-Hub/Seoul-UI)

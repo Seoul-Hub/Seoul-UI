@@ -32,6 +32,7 @@ WindUI-style API.
 - [Button](elements/button.md)
 - [Input](elements/input.md)
 - [Keybind](elements/keybind.md)
+- [Information](elements/information.md)
 - [Paragraph](elements/paragraph.md)
 - [Colorpicker](elements/colorpicker.md)
 - [Divider](elements/divider.md)
@@ -40,5 +41,4 @@ WindUI-style API.
 - [Pager](elements/pager.md)
 
 > Key System is planned and marked **Coming Soon**; it is not available in
-> v0.1.0 beta. There is no separate Information element: an information
-> block is a plain [Paragraph](elements/paragraph.md).
+> v0.1.0 beta.

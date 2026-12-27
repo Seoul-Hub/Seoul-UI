@@ -28,4 +28,4 @@ Methods: `Set(value, fireCallback)`, `Toggle`, `SetTitle`, `SetDesc`,
 
 ---
 
-[← Documentation index](../README.md) · [Repository](../../README.md)
+[← Documentation index](https://seoul-hub.github.io/Seoul-UI/docs/introduction) · [Repository](https://github.com/Seoul-Hub/Seoul-UI)

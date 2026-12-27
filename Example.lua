@@ -460,7 +460,7 @@ local PreviewParagraphMain = PreviewParagraph:Group({
 })
 PreviewParagraphMain:Paragraph({
 	Title = "Auto Farm Information",
-	Desc = "Choose a map and grass before turning on Auto Farm. The Information examples use plain Paragraph.",
+	Desc = "Choose a map and grass before turning on Auto Farm.",
 	Icon = "info",
 	Image = "rbxassetid://100878635345503",
 	ImageSize = 30,
@@ -503,23 +503,23 @@ PreviewParagraphThumb:Paragraph({
 	},
 })
 
--- Information is plain Paragraph content: only
--- Title + Desc + Icon, with no extra Style option.
+-- Information is its own plain Element: bold Title
+-- and wrapped muted Desc, no box of its own.
 local PreviewParagraphInformation = PreviewParagraph:Group({
 	Title = "Information", Icon = "info",
 	Column = 2,
 })
-PreviewParagraphInformation:Paragraph({
+PreviewParagraphInformation:Information({
 	Title = "Wild Information",
 	Desc = "Farm Eleons in grass patches. Pick a grass yourself to lock it, or let Best Chance rotate.",
 	Icon = "sprout",
 })
-PreviewParagraphInformation:Paragraph({
+PreviewParagraphInformation:Information({
 	Title = "Enraged Information",
 	Desc = "Farm visible Enraged Eleons on this map, at or below the level limit. Empty selection means any.",
 	Icon = "flame",
 })
-PreviewParagraphInformation:Paragraph({
+PreviewParagraphInformation:Information({
 	Title = "Keeper Information",
 	Desc = "Battle Keeper trainers up to your average team level, then again when their rest ends.",
 	Icon = "shield",
@@ -728,18 +728,39 @@ local PreviewCardGrid = Preview:Section({
 })
 local PreviewParty = PreviewCardGrid:Group({
 	Title = "Party", Icon = "users",
+	HeaderAction = {
+		Title = "Open Eleon Storage",
+		Icon = "archive", IconSize = 24,
+		Width = 180, Height = 36, Y = 12,
+		Callback = function()
+			Window:Notify({
+				Title = "Open Eleon Storage",
+				Content = "Preview only.",
+				Icon = "archive", Kind = "Info",
+				Duration = 3,
+			})
+		end,
+	},
 })
-PreviewParty:Paragraph({
+PreviewParty:Information({
 	Title = "Party Information",
 	Desc = "Your active team. Party Eleons cannot be released.",
-	Icon = "info",
+	TitleTextSize = 12, DescTextSize = 11,
+	TitleHeight = 18, DescLineHeight = 15,
 })
 PreviewParty:CardGrid({
 	Title = "Party",
-	Desc = "Active team slots",
 	Columns = 3,
 	Slots = 6,
 	EmptyText = "Empty slot",
+	CardHeight = 80, Gap = 8, ImageSize = 64,
+	Padding = 8, TextGap = 8,
+	TitleY = 8, DescY = 28, MetaY = 46,
+	TitleTextSize = 13, DescTextSize = 11,
+	MetaTextSize = 11, EmptyTextSize = 12,
+	EmptyX = 16, EmptyY = 30,
+	Background = "Tab", HoverBackground = "SheetTop",
+	MetaColor = "Dim",
 	Items = {
 		{
 			Title = "Scovello Lv.21",
@@ -776,6 +797,7 @@ PreviewParty:CardGrid({
 })
 PreviewParty:Pager({
 	Title = "Team",
+	Compact = true, LabelWidth = 90,
 	Value = 1,
 	Min = 1,
 	Max = 6,

@@ -7,8 +7,8 @@
     UI structure: Window / Tab / Tab Section / Group /
     Popup / Dialog / Notification.
     Elements: Dropdown / Toggle / Tracker / Divider / Code /
-    Slider / Button / Input / Keybind / Paragraph /
-    Colorpicker / Segmented / CardGrid / Pager.
+    Slider / Button / Input / Keybind / Information /
+    Paragraph / Colorpicker / Segmented / CardGrid / Pager.
     Home is fixed built-in content only and does not
     accept Elements.
 
@@ -4162,6 +4162,152 @@ function SeoulColorpicker(config)
 	return self
 end
 
+-- SeoulInformation: plain Information block, the
+-- Seoul Hub box pattern: a bold Title line and a
+-- wrapped muted Desc under it, no box of its own
+-- (unlike Paragraph). Display only: Flag is ignored
+-- and nothing is saved. Text sizes default to the
+-- Seoul UI standard (14/13); a hub matching a
+-- reference layout can pass exact sizes, e.g.
+-- TitleTextSize = 12, DescTextSize = 11,
+-- TitleHeight = 18, DescLineHeight = 15.
+--   local Info = Group:Information({
+--       Title = "Farm Information",
+--       Desc = "Pick a map and grass first.",
+--   })
+local function seoulInformationMetrics(infoConfig)
+	infoConfig = infoConfig or {}
+	local function num(value, fallback)
+		return tonumber(value) or fallback
+	end
+	return {
+		TitleTextSize = num(infoConfig.TitleTextSize, 14),
+		DescTextSize = num(infoConfig.DescTextSize, 13),
+		TitleHeight = num(infoConfig.TitleHeight, 20),
+		DescLineHeight = num(infoConfig.DescLineHeight, 18),
+	}
+end
+function SeoulInformationHeight(infoConfig, infoWidth)
+	infoConfig = infoConfig or {}
+	local metrics = seoulInformationMetrics(infoConfig)
+	local width = math.max(160, infoWidth or 792)
+	local height = 0
+	if infoConfig.Title and infoConfig.Title ~= "" then
+		height += metrics.TitleHeight
+	end
+	if infoConfig.Desc and infoConfig.Desc ~= "" then
+		local lines = seoulWrapLines(infoConfig.Desc,
+			width, metrics.DescTextSize * 0.55)
+		height += lines * metrics.DescLineHeight
+	end
+	return math.max(height, metrics.TitleHeight)
+end
+function SeoulInformation(config)
+	config = config or {}
+	if config.Flag ~= nil then
+		warn("[Seoul UI] Information is display content "
+			.. "and is never saved; Flag ignored")
+	end
+	local metrics = seoulInformationMetrics(config)
+	local height = SeoulInformationHeight(config,
+		config.Width)
+	local root, x, y, width =
+		seoulElementRoot(config, height)
+	local baseZ = config.ZIndex or 1
+	local self = {
+		Type = "Information", Title = config.Title,
+		Desc = config.Desc, Icon = config.Icon,
+		Locked = config.Locked == true,
+		Width = width, Height = height,
+		Root = root, Objects = { { root, 0, 0 } },
+		_destroyed = false, _onHeightChanged = nil,
+		_container = nil, Metrics = metrics,
+		SearchText = tostring(config.Title or "")
+			.. " " .. tostring(config.Desc or ""),
+	}
+	local titleLabel = label(root, config.Title or "",
+		0, 0, width, metrics.TitleHeight,
+		metrics.TitleTextSize, FONTB, C.text)
+	titleLabel.ZIndex = baseZ
+	titleLabel.TextTruncate = Enum.TextTruncate.AtEnd
+	local descLabel = label(root, config.Desc or "",
+		0, metrics.TitleHeight, width,
+		metrics.DescLineHeight, metrics.DescTextSize,
+		FONT, C.muted)
+	descLabel.ZIndex = baseZ
+	descLabel.TextWrapped = true
+	descLabel.TextYAlignment = Enum.TextYAlignment.Top
+	local function layoutInformation()
+		local nextHeight = SeoulInformationHeight({
+			Title = self.Title, Desc = self.Desc,
+			TitleTextSize = metrics.TitleTextSize,
+			DescTextSize = metrics.DescTextSize,
+			TitleHeight = metrics.TitleHeight,
+			DescLineHeight = metrics.DescLineHeight,
+		}, width)
+		local changedHeight = nextHeight ~= self.Height
+		self.Height = nextHeight
+		root.Size = UDim2.fromOffset(width, nextHeight)
+		local hasTitle = self.Title ~= nil
+			and self.Title ~= ""
+		titleLabel.Text = tostring(self.Title or "")
+		titleLabel.Visible = hasTitle
+		titleLabel.Size = UDim2.fromOffset(width,
+			metrics.TitleHeight)
+		local descY = hasTitle and metrics.TitleHeight or 0
+		descLabel.Text = tostring(self.Desc or "")
+		descLabel.Visible = self.Desc ~= nil
+			and self.Desc ~= ""
+		descLabel.Position = UDim2.fromOffset(0, descY)
+		descLabel.Size = UDim2.fromOffset(width,
+			math.max(metrics.DescLineHeight,
+				nextHeight - descY))
+		self.SearchText = tostring(self.Title or "")
+			.. " " .. tostring(self.Desc or "")
+		if changedHeight and self._onHeightChanged then
+			SeoulSafeCallback(self._onHeightChanged,
+				nextHeight)
+		end
+	end
+	function self:SetTitle(text)
+		self.Title = text
+		layoutInformation()
+	end
+	function self:SetDesc(text)
+		self.Desc = text
+		layoutInformation()
+	end
+	function self:SetPosition(newX, newY)
+		x, y = newX, newY
+		root.Position = UDim2.fromOffset(x, y)
+	end
+	function self:SetWidth(newWidth)
+		local nextWidth = math.max(160, newWidth or width)
+		if nextWidth == width then return end
+		width = nextWidth
+		self.Width = width
+		layoutInformation()
+	end
+	function self:SetVisible(visible)
+		root.Visible = visible == true
+	end
+	function self:Lock()
+		self.Locked = true
+	end
+	function self:Unlock()
+		self.Locked = false
+	end
+	function self:Destroy()
+		if self._destroyed then return false end
+		self._destroyed = true
+		root:Destroy()
+		return true
+	end
+	self.TitleLabel, self.DescLabel = titleLabel, descLabel
+	layoutInformation()
+	return self
+end
+
 -- SeoulSegmented: single-select pill row (the Seoul Hub
 -- Farm Target Wild / Enraged / Keeper control), with the
 -- original metrics: its own sub-panel on the shared
@@ -4600,24 +4746,73 @@ end
 --   })
 --   Party:SetSlot(4, { Title = "Cutiquill Lv.5" })
 --   Party:ClearSlot(1)
-local SEOUL_CARD_H = 84
-local SEOUL_CARD_GAP = 12
-local function seoulCardGridCols(columns, width)
-	local fit = math.floor((width + SEOUL_CARD_GAP)
-		/ (148 + SEOUL_CARD_GAP))
+-- Card metrics are configurable per grid; the
+-- defaults are the Seoul UI standard card (84 high,
+-- gap 12, image 52). A hub matching a reference
+-- layout can pass its exact numbers instead, e.g.
+-- CardHeight = 80, Gap = 8, ImageSize = 64,
+-- Padding = 8, TextGap = 8, TitleY = 8, DescY = 28,
+-- MetaY = 46, TitleTextSize = 13, DescTextSize = 11,
+-- MetaTextSize = 11, EmptyTextSize = 12.
+local function seoulCardMetrics(gridConfig)
+	gridConfig = gridConfig or {}
+	local function num(value, fallback, low, high)
+		return math.clamp(tonumber(value) or fallback,
+			low, high)
+	end
+	return {
+		CardHeight = num(gridConfig.CardHeight, 84, 48, 160),
+		Gap = num(gridConfig.Gap, 12, 0, 32),
+		ImageSize = num(gridConfig.ImageSize, 52, 24, 96),
+		Padding = num(gridConfig.Padding, 14, 0, 32),
+		TextGap = num(gridConfig.TextGap, 12, 0, 32),
+		MinCardWidth = num(gridConfig.MinCardWidth,
+			148, 96, 320),
+		TitleTextSize = num(gridConfig.TitleTextSize,
+			14, 10, 24),
+		DescTextSize = num(gridConfig.DescTextSize,
+			12, 10, 24),
+		MetaTextSize = num(gridConfig.MetaTextSize,
+			12, 10, 24),
+		EmptyTextSize = num(gridConfig.EmptyTextSize,
+			13, 10, 24),
+		TitleY = gridConfig.TitleY,
+		DescY = gridConfig.DescY,
+		MetaY = gridConfig.MetaY,
+		EmptyX = gridConfig.EmptyX,
+		EmptyY = gridConfig.EmptyY,
+		Background = gridConfig.Background,
+		HoverBackground = gridConfig.HoverBackground,
+		MetaColor = gridConfig.MetaColor,
+	}
+end
+local function seoulCardGridCols(columns, width, metrics)
+	local gap = metrics and metrics.Gap or 12
+	local minW = metrics and metrics.MinCardWidth or 148
+	local fit = math.floor((width + gap) / (minW + gap))
 	return math.clamp(math.min(columns, fit), 1, 6)
 end
 function SeoulCardGridHeight(gridConfig, gridWidth)
 	gridConfig = gridConfig or {}
+	local metrics = seoulCardMetrics(gridConfig)
 	local columns = math.clamp(math.floor(
 		tonumber(gridConfig.Columns) or 3), 1, 6)
 	local slots = math.clamp(math.floor(
 		tonumber(gridConfig.Slots) or 6), 1, 24)
 	local cols = seoulCardGridCols(columns,
-		math.max(160, gridWidth or 792))
+		math.max(160, gridWidth or 792), metrics)
 	local rows = math.ceil(slots / cols)
-	return rows * SEOUL_CARD_H
-		+ (rows - 1) * SEOUL_CARD_GAP
+	return rows * metrics.CardHeight
+		+ (rows - 1) * metrics.Gap
+end
+-- Theme token name ("Tab", "SheetTop", ...) or a
+-- Color3; nil keeps the element default.
+local function seoulThemeColor(value, fallback)
+	if typeof(value) == "string"
+		and SEOUL_TOKEN_FIELD[value] then
+		return C[SEOUL_TOKEN_FIELD[value]]
+	end
+	return seoulParseColor(value) or fallback
 end
 function SeoulCardGrid(config)
 	config = config or {}
@@ -4659,8 +4854,11 @@ function SeoulCardGrid(config)
 	if initialCount > slots then
 		slots = math.min(24, initialCount)
 	end
+	local metrics = seoulCardMetrics(config)
 	local height = SeoulCardGridHeight({
 		Columns = config.Columns, Slots = slots,
+		CardHeight = metrics.CardHeight, Gap = metrics.Gap,
+		MinCardWidth = metrics.MinCardWidth,
 	}, config.Width)
 	local root, x, y, width =
 		seoulElementRoot(config, height)
@@ -4677,6 +4875,10 @@ function SeoulCardGrid(config)
 		Root = root, Objects = { { root, 0, 0 } },
 		_destroyed = false, _onHeightChanged = nil,
 		_container = nil, Cards = {},
+		CardHeight = metrics.CardHeight, Gap = metrics.Gap,
+		ImageSize = metrics.ImageSize,
+		Padding = metrics.Padding,
+		Metrics = metrics,
 	}
 	local function refreshSearchText()
 		local parts = { "cardgrid cards slots" }
@@ -4692,10 +4894,12 @@ function SeoulCardGrid(config)
 	end
 	local cardObjs = {}
 	local function layoutCardGrid()
-		local cols = seoulCardGridCols(self.Columns, width)
+		local m = metrics
+		local cols = seoulCardGridCols(
+			self.Columns, width, m)
 		local rows = math.ceil(self.Slots / cols)
-		local nextHeight = rows * SEOUL_CARD_H
-			+ (rows - 1) * SEOUL_CARD_GAP
+		local nextHeight = rows * m.CardHeight
+			+ (rows - 1) * m.Gap
 		local changedHeight = nextHeight ~= self.Height
 		self.Height = nextHeight
 		root.Size = UDim2.fromOffset(width, nextHeight)
@@ -4707,23 +4911,25 @@ function SeoulCardGrid(config)
 		-- Fractional widths: every card exactly equal
 		-- and the row flush with the root edges.
 		local cardW = (width
-			- SEOUL_CARD_GAP * (cols - 1)) / cols
+			- m.Gap * (cols - 1)) / cols
 		for slot = 1, self.Slots do
 			local item = self.Items[slot]
 			local col = (slot - 1) % cols
 			local row = math.floor((slot - 1) / cols)
-			local cardX = col * (cardW + SEOUL_CARD_GAP)
-			local cardY = row
-				* (SEOUL_CARD_H + SEOUL_CARD_GAP)
+			local cardX = col * (cardW + m.Gap)
+			local cardY = row * (m.CardHeight + m.Gap)
 			local locked = self.Locked
 				or (item and item.Locked)
 			local card = button(root, "", cardX, cardY,
-				cardW, SEOUL_CARD_H, 13)
+				cardW, m.CardHeight, 13)
 			card.ZIndex = baseZ
 			corner(card, 12)
 			card.ClipsDescendants = true
-			local base = locked and C.black or C.deep
-			local hover = locked and C.black or C.element
+			local base = locked and C.black
+				or seoulThemeColor(m.Background, C.deep)
+			local hover = locked and C.black
+				or seoulThemeColor(m.HoverBackground,
+					C.element)
 			card.BackgroundColor3 = base
 			card:SetAttribute("SeoulBaseColor",
 				seoulHex(base))
@@ -4746,29 +4952,39 @@ function SeoulCardGrid(config)
 			self.Cards[slot] = card
 			if item then
 				local imageValue = item.Image or item.Icon
-				local textX = 16
+				local textX = m.Padding + 2
 				if imageValue ~= nil then
 					local imageObj = seoulElementIcon(
-						card, imageValue, 14, 16, 52,
+						card, imageValue, m.Padding,
+						math.max(0, (m.CardHeight
+							- m.ImageSize) / 2),
+						m.ImageSize,
 						locked and C.dim or C.icon)
+					if imageObj:IsA("ImageLabel") then
+						imageObj.ScaleType =
+							Enum.ScaleType.Fit
+					end
 					imageObj.ZIndex = baseZ + 1
-					textX = 78
+					textX = m.Padding + m.ImageSize
+						+ m.TextGap
 				end
 				local textW = math.max(40,
-					cardW - textX - 14
+					cardW - textX - m.Padding
 						- (locked and 20 or 0))
 				local titleLabel = label(card,
-					tostring(item.Title or ""), textX, 13,
-					textW, 19, 14, FONTB,
+					tostring(item.Title or ""), textX,
+					tonumber(m.TitleY) or 13,
+					textW, 19, m.TitleTextSize, FONTB,
 					locked and C.dim or C.text)
 				titleLabel.ZIndex = baseZ + 1
 				titleLabel.TextTruncate =
 					Enum.TextTruncate.AtEnd
 				if item.Desc then
 					local descLabel = label(card,
-						tostring(item.Desc), textX, 34,
+						tostring(item.Desc), textX,
+						tonumber(m.DescY) or 34,
 						textW, item.Meta and 18 or 34,
-						12, FONT,
+						m.DescTextSize, FONT,
 						locked and C.dim or C.muted)
 					descLabel.ZIndex = baseZ + 1
 					descLabel.TextWrapped = true
@@ -4781,19 +4997,26 @@ function SeoulCardGrid(config)
 				end
 				if item.Meta then
 					local metaLabel = label(card,
-						tostring(item.Meta), textX, 54,
-						textW, 17, 12, FONT,
-						locked and C.dim or C.muted)
+						tostring(item.Meta), textX,
+						tonumber(m.MetaY) or 54,
+						textW, 17, m.MetaTextSize, FONT,
+						locked and C.dim
+							or seoulThemeColor(m.MetaColor,
+								C.muted))
 					metaLabel.ZIndex = baseZ + 1
 					metaLabel.TextTruncate =
 						Enum.TextTruncate.AtEnd
 				end
 			else
+				local emptyY = tonumber(m.EmptyY)
 				local emptyLabel = label(card,
-					tostring(self.EmptyText), 16, 0,
+					tostring(self.EmptyText),
+					tonumber(m.EmptyX) or 16,
+					emptyY or 0,
 					math.max(40, cardW - 32
 						- (locked and 20 or 0)),
-					SEOUL_CARD_H, 13, FONT, C.dim)
+					emptyY and 18 or m.CardHeight,
+					m.EmptyTextSize, FONT, C.dim)
 				emptyLabel.ZIndex = baseZ + 1
 				emptyLabel.TextTruncate =
 					Enum.TextTruncate.AtEnd
@@ -4929,8 +5152,34 @@ end
 --   })
 --   Team:Next()
 --   Team:Set(3)
+-- Compact = the small centered pager (arrows 36x24,
+-- gap 8, label 90 wide at 13 bold, height 24);
+-- ArrowWidth/ArrowHeight/Gap/LabelWidth/
+-- LabelTextSize override either preset.
+local function seoulPagerMetrics(pagerConfig)
+	pagerConfig = pagerConfig or {}
+	local compact = pagerConfig.Compact == true
+	local function num(value, fallback)
+		return tonumber(value) or fallback
+	end
+	return {
+		Compact = compact,
+		ArrowWidth = num(pagerConfig.ArrowWidth,
+			compact and 36 or 54),
+		ArrowHeight = num(pagerConfig.ArrowHeight,
+			compact and 24 or 36),
+		Gap = num(pagerConfig.Gap, compact and 8 or 12),
+		LabelWidth = pagerConfig.LabelWidth
+			and num(pagerConfig.LabelWidth, 90) or nil,
+		LabelTextSize = num(pagerConfig.LabelTextSize,
+			compact and 13 or 14),
+	}
+end
 function SeoulPagerHeight(pagerConfig)
-	return pagerConfig and pagerConfig.Desc and 56 or 36
+	local metrics = seoulPagerMetrics(pagerConfig)
+	local base = metrics.ArrowHeight
+	return pagerConfig and pagerConfig.Desc
+		and base + 20 or base
 end
 function SeoulPager(config)
 	config = config or {}
@@ -5057,21 +5306,37 @@ function SeoulPager(config)
 		end
 		return current() < self.Max
 	end
-	local prevBtn = button(root, "", 0, 0, 54, 36, 13)
+	local pagerMetrics = seoulPagerMetrics(config)
+	self.Compact = pagerMetrics.Compact
+	self.Metrics = pagerMetrics
+	local arrowIconSize = pagerMetrics.ArrowHeight >= 36
+		and 18 or 16
+	local prevBtn = button(root, "", 0, 0,
+		pagerMetrics.ArrowWidth,
+		pagerMetrics.ArrowHeight, 13)
 	prevBtn.ZIndex = baseZ
-	local nextBtn = button(root, "", 0, 0, 54, 36, 13)
+	local nextBtn = button(root, "", 0, 0,
+		pagerMetrics.ArrowWidth,
+		pagerMetrics.ArrowHeight, 13)
 	nextBtn.ZIndex = baseZ
 	local prevIcon = icon(prevBtn, "chevron-left",
-		18, 9, 18, C.textSoft)
+		(pagerMetrics.ArrowWidth - arrowIconSize) / 2,
+		(pagerMetrics.ArrowHeight - arrowIconSize) / 2,
+		arrowIconSize, C.textSoft)
 	prevIcon.ZIndex = baseZ + 1
 	local nextIcon = icon(nextBtn, "chevron-right",
-		18, 9, 18, C.textSoft)
+		(pagerMetrics.ArrowWidth - arrowIconSize) / 2,
+		(pagerMetrics.ArrowHeight - arrowIconSize) / 2,
+		arrowIconSize, C.textSoft)
 	nextIcon.ZIndex = baseZ + 1
-	local centerLabel = label(root, "", 0, 0, 110, 36,
-		14, FONTB, C.text, Enum.TextXAlignment.Center)
+	local centerLabel = label(root, "", 0, 0, 110,
+		pagerMetrics.ArrowHeight,
+		pagerMetrics.LabelTextSize, FONTB, C.text,
+		Enum.TextXAlignment.Center)
 	centerLabel.ZIndex = baseZ + 1
 	centerLabel.TextTruncate = Enum.TextTruncate.AtEnd
-	local descLabel = label(root, "", 0, 40, width, 16,
+	local descLabel = label(root, "", 0,
+		pagerMetrics.ArrowHeight + 4, width, 16,
 		13, FONT, C.dim, Enum.TextXAlignment.Center)
 	descLabel.ZIndex = baseZ + 1
 	descLabel.TextTruncate = Enum.TextTruncate.AtEnd
@@ -5129,7 +5394,8 @@ function SeoulPager(config)
 			not self.Locked and canStep(1), false)
 	end)
 	local function layoutPager()
-		local nextHeight = self.Desc and 56 or 36
+		local nextHeight = pagerMetrics.ArrowHeight
+			+ (self.Desc and 20 or 0)
 		local changedHeight = nextHeight ~= self.Height
 		self.Height = nextHeight
 		root.Size = UDim2.fromOffset(width, nextHeight)
@@ -5141,15 +5407,20 @@ function SeoulPager(config)
 		centerLabel.Text = text
 		centerLabel.TextColor3 = self.Locked
 			and C.dim or C.text
-		local arrowW, gap = 54, 12
+		local arrowW, gap = pagerMetrics.ArrowWidth,
+			pagerMetrics.Gap
 		local iconW = self.Icon ~= nil and 24 or 0
 		local lockW = self.Locked and 24 or 0
 		local maxLabelW = math.max(40, width
 			- arrowW * 2 - gap * 2 - iconW - lockW)
-		local textW = TextService:GetTextSize(text, 14,
+		local textW = TextService:GetTextSize(text,
+			pagerMetrics.LabelTextSize,
 			FONTB, Vector2.new(10000, 36)).X
-		local labelW = math.min(maxLabelW,
-			math.max(84, textW + 8))
+		local labelW = pagerMetrics.LabelWidth
+			and math.min(maxLabelW,
+				pagerMetrics.LabelWidth)
+			or math.min(maxLabelW,
+				math.max(84, textW + 8))
 		local clusterW = arrowW * 2 + gap * 2
 			+ iconW + labelW + lockW
 		local startX = (width - clusterW) / 2
@@ -5164,7 +5435,8 @@ function SeoulPager(config)
 		end
 		centerLabel.Position =
 			UDim2.fromOffset(centerX, 0)
-		centerLabel.Size = UDim2.fromOffset(labelW, 36)
+		centerLabel.Size = UDim2.fromOffset(labelW,
+			pagerMetrics.ArrowHeight)
 		local nextX = centerX + labelW + gap
 		nextBtn.Position = UDim2.fromOffset(nextX, 0)
 		lockObj.Visible = self.Locked
@@ -7621,7 +7893,8 @@ local function seoulConfigManager(window)
 end
 
 -- Element factory: injects Elements (Toggle/Dropdown/
--- Slider/Button/Input/Keybind/Paragraph/Colorpicker/
+-- Slider/Button/Input/Keybind/Information/
+-- Paragraph/Colorpicker/
 -- Segmented/CardGrid/Pager/Tracker/Divider/Code)
 -- into a
 -- UI-structure container (Tab, Tab Section, or
@@ -7756,6 +8029,11 @@ local function seoulInjectFactory(container)
 	end
 	function container:Keybind(config)
 		return build(config, 56, "Keybind", SeoulKeybind)
+	end
+	function container:Information(config)
+		return build(config,
+			SeoulInformationHeight(config),
+			"Information", SeoulInformation)
 	end
 	function container:Paragraph(config)
 		return build(config,
@@ -10187,11 +10465,13 @@ function SeoulUI:CreateWindow(config)
 			HeightValue = height, Kind = kind,
 			Gap = (kind == "Tracker" or kind == "Code"
 				or kind == "Paragraph"
-				or kind == "CardGrid" or kind == "Pager")
+				or kind == "CardGrid" or kind == "Pager"
+				or kind == "Information")
 				and 14 or 8,
 			FullWidth = kind == "Tracker" or kind == "Code"
 				or kind == "Paragraph"
 				or kind == "CardGrid" or kind == "Pager"
+				or kind == "Information"
 				or kind == "Divider",
 			Element = nil, _x = CX, _y = 0, _w = CW,
 		}
@@ -10430,6 +10710,7 @@ function SeoulUI:CreateWindow(config)
 	end
 	local function groupInsetKind(kind)
 		return kind == "Dropdown" or kind == "Divider"
+			or kind == "Information"
 			or groupIsBoxed(kind)
 	end
 	-- Visible content offset from the Element's own top
@@ -10502,6 +10783,7 @@ function SeoulUI:CreateWindow(config)
 		local group = {
 			Title = groupConfig.Title or "Group",
 			Icon = groupConfig.Icon,
+			HeaderAction = groupConfig.HeaderAction,
 			Column = groupConfig.Column,
 			Tab = tab,
 			Section = section,
@@ -10535,6 +10817,95 @@ function SeoulUI:CreateWindow(config)
 		divider.BackgroundTransparency = 0.15
 		group._headerIcon = headerIcon
 		group._groupTitleLabel = groupTitleLabel
+		-- Optional header action: one button at the
+		-- top-right of the Group header (e.g. an
+		-- "Open Storage" action beside the title).
+		-- HeaderAction = { Title, Icon, IconSize,
+		-- Width = 180, Height = 36, Y = 0, Callback }.
+		-- The title and header divider shorten so
+		-- nothing runs under the button.
+		local headerActionBtn = nil
+		local headerActionIcon = nil
+		local headerActionLabel = nil
+		local function layoutHeaderAction()
+			local action = group.HeaderAction
+			if typeof(action) ~= "table" then
+				if headerActionBtn then
+					headerActionBtn.Visible = false
+				end
+				groupTitleLabel.Size = UDim2.fromOffset(
+					group.Width
+						- (group.Icon and 62 or 36), 36)
+				divider.Size = UDim2.fromOffset(
+					group.Width - 36, 1)
+				return
+			end
+			local actionW = math.clamp(
+				tonumber(action.Width) or 180, 64, 320)
+			local actionH = math.clamp(
+				tonumber(action.Height) or 36, 24, 48)
+			local actionY = tonumber(action.Y) or 0
+			local actionX = group.Width - 18 - actionW
+			if not headerActionBtn then
+				headerActionBtn = button(box, "",
+					actionX, actionY, actionW, actionH,
+					tonumber(action.TextSize) or 12)
+				headerActionBtn.ZIndex = 3
+				corner(headerActionBtn, 12)
+				headerActionBtn.MouseButton1Click:Connect(
+					function()
+						if group._destroyed then return end
+						SeoulSafeCallback(action.Callback,
+							group)
+					end)
+				group._headerActionButton =
+					headerActionBtn
+			end
+			headerActionBtn.Visible = true
+			headerActionBtn.Position =
+				UDim2.fromOffset(actionX, actionY)
+			headerActionBtn.Size =
+				UDim2.fromOffset(actionW, actionH)
+			if headerActionIcon then
+				headerActionIcon:Destroy()
+				headerActionIcon = nil
+			end
+			if headerActionLabel then
+				headerActionLabel:Destroy()
+				headerActionLabel = nil
+			end
+			local iconSize = math.clamp(
+				tonumber(action.IconSize) or 18, 12, 32)
+			local textX = 12
+			if action.Icon ~= nil then
+				headerActionIcon = seoulElementIcon(
+					headerActionBtn, action.Icon, 10,
+					(actionH - iconSize) / 2, iconSize,
+					C.icon)
+				if headerActionIcon:IsA("ImageLabel") then
+					headerActionIcon.ScaleType =
+						Enum.ScaleType.Fit
+				end
+				headerActionIcon.ZIndex = 4
+				textX = 10 + iconSize + 8
+			end
+			headerActionLabel = label(headerActionBtn,
+				tostring(action.Title or ""), textX, 0,
+				math.max(24, actionW - textX - 8),
+				actionH,
+				tonumber(action.TextSize) or 12,
+				FONTB, C.text)
+			headerActionLabel.ZIndex = 4
+			headerActionLabel.TextTruncate =
+				Enum.TextTruncate.AtEnd
+			groupTitleLabel.Size = UDim2.fromOffset(
+				math.max(40, actionX
+					- (group.Icon and 44 or 18) - 12), 36)
+			divider.Size = UDim2.fromOffset(
+				math.max(40, actionX - 18 - 12), 1)
+		end
+		group._layoutHeaderAction = layoutHeaderAction
+		layoutHeaderAction()
 
 		local function relayoutElements()
 			local y, lastKind, lastEntry =
@@ -10608,6 +10979,7 @@ function SeoulUI:CreateWindow(config)
 				group.Icon and 44 or 18, 0)
 			groupTitleLabel.Size = UDim2.fromOffset(
 				w - (group.Icon and 62 or 36), 36)
+			layoutHeaderAction()
 			relayoutElements()
 		end
 		group._layoutItem = item
@@ -10674,6 +11046,10 @@ function SeoulUI:CreateWindow(config)
 		end
 		seoulInjectFactory(group)
 
+		function group:SetHeaderAction(action)
+			group.HeaderAction = action
+			layoutHeaderAction()
+		end
 		function group:SetTitle(title)
 			group.Title = tostring(title or "")
 			groupTitleLabel.Text = group.Title

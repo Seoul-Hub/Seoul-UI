@@ -26,4 +26,4 @@ placed on a Section renders below the Section buttons, only on that page.
 
 ---
 
-[← Documentation index](README.md) · [Repository](../README.md)
+[← Documentation index](https://seoul-hub.github.io/Seoul-UI/docs/introduction) · [Repository](https://github.com/Seoul-Hub/Seoul-UI)

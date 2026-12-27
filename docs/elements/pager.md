@@ -25,6 +25,10 @@ local Team = Group:Pager({
 })
 ```
 
+`Compact = true` is the small centered pager: arrows 36×24, gap 8, label
+90 wide at 13 bold, height 24. `ArrowWidth`, `ArrowHeight`, `Gap`,
+`LabelWidth`, and `LabelTextSize` override either preset.
+
 At a bound the arrow dims and does nothing, unless `Wrap = true` (the last
 page goes back to the first). Creating never fires Callback; arrow clicks
 and `Next()`/`Previous()` do. `Set(value, fireCallback)` only fires when
@@ -38,4 +42,4 @@ Methods: `Set(value, fireCallback)`, `Next(fireCallback)`,
 
 ---
 
-[← Documentation index](../README.md) · [Repository](../../README.md)
+[← Documentation index](https://seoul-hub.github.io/Seoul-UI/docs/introduction) · [Repository](https://github.com/Seoul-Hub/Seoul-UI)

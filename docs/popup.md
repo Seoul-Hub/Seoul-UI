@@ -34,4 +34,4 @@ be chosen. Popups and Dialogs share one queue and run sequentially. Maximum
 
 ---
 
-[← Documentation index](README.md) · [Repository](../README.md)
+[← Documentation index](https://seoul-hub.github.io/Seoul-UI/docs/introduction) · [Repository](https://github.com/Seoul-Hub/Seoul-UI)

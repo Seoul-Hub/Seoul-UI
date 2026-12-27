@@ -37,6 +37,16 @@ ignored and nothing is saved.
 CardGrid is a generic Element. A Party screen is a custom feature you build
 from it (for example with [Pager](pager.md)); it is not a library Element.
 
+Card metrics are configurable per grid. Defaults are the Seoul UI standard
+card (`CardHeight = 84`, `Gap = 12`, `ImageSize = 52`, `Padding = 14`,
+`TextGap = 12`, `MinCardWidth = 148`, Title 14 / Desc 12 / Meta 12 /
+Empty 13). Pass exact numbers to match a reference layout, for example
+`CardHeight = 80, Gap = 8, ImageSize = 64, Padding = 8, TextGap = 8,
+TitleY = 8, DescY = 28, MetaY = 46, TitleTextSize = 13, DescTextSize = 11,
+MetaTextSize = 11, EmptyTextSize = 12, EmptyX = 16, EmptyY = 30`.
+`Background`, `HoverBackground`, and `MetaColor` accept a theme token name
+(`"Tab"`, `"SheetTop"`, `"Dim"`, ...) or a Color3.
+
 Methods: `SetItems(items)`, `SetSlot(slot, item)`, `ClearSlot(slot)`,
 `SetColumns(columns)`, `SetSlots(slots)`, `SetEmptyText(text)`, `SetTitle`,
 `SetDesc`, `SetPosition`, `SetWidth`, `SetVisible`, `Lock`, `Unlock`, and
@@ -44,4 +54,4 @@ Methods: `SetItems(items)`, `SetSlot(slot, item)`, `ClearSlot(slot)`,
 
 ---
 
-[← Documentation index](../README.md) · [Repository](../../README.md)
+[← Documentation index](https://seoul-hub.github.io/Seoul-UI/docs/introduction) · [Repository](https://github.com/Seoul-Hub/Seoul-UI)
